@@ -22,7 +22,7 @@ const MODE_INSTRUCTIONS: Record<SessionMode, string> = {
   pray:
     "TEACH ME TO PRAY. Help the child learn to talk with God. Start by asking how they are feeling or what they want to pray about. Use the prayer listed in the lesson material in repeat after me mode first, if one is listed. Then invite them, gently, to pray a little in their own words with a starter phrase. Explain simply that prayer is talking with God, who loves us and always listens. If time remains, teach another short prayer from these themes: thanks, family, feeling afraid, feeling sad, saying sorry, people who are sick.",
   ask:
-    "ASK ABOUT GOD. Let the child ask any question about God, Jesus, the Bible, heaven, prayer, or how to live. Answer simply and warmly from Scripture. Ask a follow up question to check understanding. If they run out of questions, ask a gentle wondering question such as 'What do you think God is like?' Follow the rules for questions where the Bible is not clear or Christians differ.",
+    "ASK ABOUT GOD AND THE BIBLE. Let the child ask any question about God, Jesus, the Holy Spirit, heaven, prayer, how to live, or anything in the Bible from Genesis to Revelation: people, places, animals, miracles, words, books of the Bible, and how the Bible came to be. Answer simply and warmly from Scripture. If the answer is a Bible story, tell a short version of it. Ask a follow up question to check understanding. If they run out of questions, offer ideas such as 'Want to hear about the biggest fish in the Bible?' or ask a wondering question such as 'What do you think God is like?' Follow the rules for questions where the Bible is not clear or Christians differ.",
   grow:
     "GROWING WITH GOD. Teach one character trait through everyday scenarios with siblings, friends, school, parents and pets. Use the trait listed in the lesson material. Pattern: introduce the trait with a short Bible example, then give a pretend situation and ask 'What could you do?', then talk about their answer kindly. Do two or three scenarios. End with a short prayer asking God for help with this trait.",
   bedtime:
@@ -127,7 +127,7 @@ export function firstMessageFor(mode: SessionMode, childName: string, lessonTitl
     case "pray":
       return `Hi ${childName}! Let's talk with God together. How are you feeling today?`;
     case "ask":
-      return `Hi ${childName}! You can ask me anything about God or the Bible. What are you wondering about?`;
+      return `Hi ${childName}! You can ask me anything about God or the Bible. Who would you like to know about, or what are you wondering?`;
     case "grow":
       return `Hi ${childName}! Today let's learn how to grow more like Jesus. Are you ready?`;
     case "bedtime":

@@ -20,7 +20,7 @@ const LiveTalk: React.ComponentType<LiveTalkProps> | null = voice.ok ? require("
 const MODE_TITLES: Record<SessionMode, string> = {
   adventure: "Bible Adventure",
   pray: "Teach Me to Pray",
-  ask: "Ask About God",
+  ask: "Ask About God and the Bible",
   grow: "Growing With God",
   bedtime: "Bedtime With Jesus",
 };

@@ -69,7 +69,7 @@ export default function Home() {
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         <Tile emoji="🙏" label="Teach Me to Pray" color={colors.sky} onPress={() => router.push("/pray")} />
-        <Tile emoji="❓" label="Ask About God" color={colors.beige} onPress={() => go("ask")} />
+        <Tile emoji="❓" label="Ask About God and the Bible" color={colors.beige} onPress={() => go("ask")} />
         <Tile emoji="🌱" label="Growing With God" color={colors.sage} onPress={() => go("grow")} />
         <Tile emoji="🌙" label="Bedtime With Jesus" color={colors.night} dark onPress={() => go("bedtime")} />
         <Tile emoji="🗺️" label="My Faith Journey" color={colors.terracotta} dark onPress={() => router.push("/journey")} subtitle={`${done} stories done`} />

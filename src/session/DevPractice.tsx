@@ -56,7 +56,7 @@ export default function DevPractice({
       ];
     }
     if (mode === "ask" || mode === "grow") {
-      return [{ kind: "info", title: "Needs live voice", body: "This mode is an open conversation with the AI teacher, so it only works once live voice is connected." }];
+      return [{ kind: "info", title: "Needs live voice", body: "This mode needs live voice." }];
     }
     const group = ageGroupFor(child.age);
     return [
