@@ -171,8 +171,8 @@ function Dashboard() {
       <H2>Account and privacy</H2>
       <Card>
         <P color={colors.ink}>{config.cloudEnabled ? `Signed in as ${email ?? ""}` : "Development Mode"}</P>
-        <P style={{ marginTop: 6 }}>No audio is stored. Session summaries, progress and alerts are stored so you can see what your child is learning.</P>
       </Card>
+      <BigButton label="Privacy and safety" small color={colors.white} textColor={colors.ink} onPress={() => router.push("/privacy")} />
       {config.cloudEnabled ? (
         <BigButton label="Sign out" small color={colors.beige} textColor={colors.ink} onPress={async () => { await store.signOut(); await refresh(); router.replace("/"); }} />
       ) : null}

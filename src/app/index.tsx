@@ -6,7 +6,7 @@ import { colors } from "../theme";
 
 // Decides where to go when the app opens.
 export default function Index() {
-  const { ready, signedIn, consent, children, activeChild } = useApp();
+  const { ready, signedIn, children, activeChild } = useApp();
   if (!ready)
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.cream }}>
@@ -14,7 +14,6 @@ export default function Index() {
       </View>
     );
   if (!signedIn) return <Redirect href="/sign-in" />;
-  if (!consent) return <Redirect href="/consent" />;
   if (children.length === 0) return <Redirect href="/parent/child" />;
   if (!activeChild) return <Redirect href="/parent" />;
   return <Redirect href="/home" />;

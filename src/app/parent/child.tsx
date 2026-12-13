@@ -23,7 +23,8 @@ function labelTime(t: string) {
 
 export default function EditChild() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { children, refresh, setActiveChild } = useApp();
+  const { children, refresh, setActiveChild, consent } = useApp();
+  const firstRun = children.length === 0;
   const existing = children.find((c) => c.id === id);
 
   const [name, setName] = useState(existing?.name ?? "");
@@ -44,6 +45,7 @@ export default function EditChild() {
     setErr(null);
     setBusy(true);
     try {
+      if (!consent) await store.giveConsent();
       const saved = await store.saveChild({
         id: existing?.id,
         name: name.trim(),
@@ -66,7 +68,7 @@ export default function EditChild() {
       }
       await refresh();
       if (!existing) await setActiveChild(saved.id);
-      router.replace("/parent");
+      router.replace(firstRun ? "/home" : "/parent");
     } catch (e: any) {
       setErr(e?.message ?? "Could not save");
     } finally {
@@ -85,9 +87,12 @@ export default function EditChild() {
 
   return (
     <Screen>
-      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => (router.canGoBack() ? router.back() : router.replace("/parent"))} style={{ alignSelf: "flex-start" }} />
-      <H1>{existing ? `Edit ${displayName(existing)}` : "Add a child or teen"}</H1>
-      <P style={{ marginBottom: 16 }}>Age is needed so the teacher can explain things at the right level.</P>
+      {firstRun ? null : (
+        <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => (router.canGoBack() ? router.back() : router.replace("/parent"))} style={{ alignSelf: "flex-start" }} />
+      )}
+      {firstRun ? <Text style={{ fontSize: 44, marginTop: 12 }}>🕊️</Text> : null}
+      <H1>{existing ? `Edit ${displayName(existing)}` : firstRun ? "Who's learning?" : "Add a child or teen"}</H1>
+      <P style={{ marginBottom: 16 }}>Age helps the teacher explain things at the right level.</P>
 
       <Field label="First name or nickname (optional)" value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" placeholder="The teacher will say friend if blank" />
 
@@ -101,6 +106,8 @@ export default function EditChild() {
         {age ? <P>Group: {AGE_GROUPS[ageGroupFor(age)].label}, ages {AGE_GROUPS[ageGroupFor(age)].ages}</P> : null}
       </Card>
 
+      {firstRun ? null : (
+        <>
       <Card>
         <Text style={{ fontWeight: "700", color: colors.ink, marginBottom: 8 }}>Bible translation</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
@@ -163,8 +170,17 @@ export default function EditChild() {
         ) : null}
       </Card>
 
+        </>
+      )}
+
       {err ? <P color={colors.danger}>{err}</P> : null}
-      <BigButton label="Save" onPress={save} loading={busy} disabled={!age} />
+      <BigButton label={firstRun ? "Let's go" : "Save"} onPress={save} loading={busy} disabled={!age} />
+      {!consent ? (
+        <Text style={{ fontSize: 12, color: colors.inkSoft, textAlign: "center", marginBottom: 16 }}>
+          By continuing, you confirm you're this child's parent or guardian and agree to our{" "}
+          <Text style={{ textDecorationLine: "underline" }} onPress={() => router.push("/privacy")}>Privacy Policy</Text>.
+        </Text>
+      ) : null}
       {existing ? <BigButton label={`Remove ${displayName(existing)}`} small color={colors.danger} onPress={remove} /> : null}
     </Screen>
   );
