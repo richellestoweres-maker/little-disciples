@@ -51,7 +51,8 @@ export function requireEnv(name: string): string {
 }
 
 const MODES = new Set(["adventure", "pray", "ask", "grow", "bedtime", "explore", "games"]);
-const MAX_SESSIONS_PER_CHILD_PER_DAY = Number(Deno.env.get("MAX_SESSIONS_PER_DAY") ?? "12");
+// Optional daily cap. Off unless the MAX_SESSIONS_PER_DAY secret is set.
+const MAX_SESSIONS_PER_CHILD_PER_DAY = Number(Deno.env.get("MAX_SESSIONS_PER_DAY") ?? "0");
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -90,15 +91,16 @@ Deno.serve(async (req) => {
   const { data: child, error: childErr } = await client.from("children").select("id").eq("id", childId).single();
   if (childErr || !child) return json({ error: "Child profile not found" }, 404);
 
-  // Simple daily cap to protect your ElevenLabs credits.
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count } = await client
-    .from("sessions")
-    .select("id", { count: "exact", head: true })
-    .eq("child_id", childId)
-    .gte("started_at", since);
-  if ((count ?? 0) >= MAX_SESSIONS_PER_CHILD_PER_DAY) {
-    return json({ error: "That is a lot of sessions today. Please try again tomorrow." }, 429);
+  if (MAX_SESSIONS_PER_CHILD_PER_DAY > 0) {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count } = await client
+      .from("sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("child_id", childId)
+      .gte("started_at", since);
+    if ((count ?? 0) >= MAX_SESSIONS_PER_CHILD_PER_DAY) {
+      return json({ error: "That is a lot of sessions today. Please try again tomorrow." }, 429);
+    }
   }
 
   const apiKey = requireEnv("ELEVENLABS_API_KEY");

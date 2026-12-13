@@ -104,7 +104,7 @@ The files in `public/bible` are already built. To rebuild them, see the instruct
 * Have a child safety professional review the safety instructions in `agent/system-prompt.md`, especially how disclosures of abuse are handled.
 * Have a pastor or theology reviewer check the lessons in `src/curriculum/lessons.ts`.
 * Test the repeat after me prayers with real children of each age and adjust `turn_timeout` in `agent/setup-agent.mjs` if the teacher moves on too soon or waits too long.
-* Watch your ElevenLabs credit use. The server caps each child at 12 sessions a day (`MAX_SESSIONS_PER_DAY` secret).
+* Watch your ElevenLabs credit use. There is no session cap by default. To add one, set the `MAX_SESSIONS_PER_DAY` secret in Supabase.
 
 ## Next phases
 
