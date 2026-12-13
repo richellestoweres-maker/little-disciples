@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { goBack } from "../nav";
 import React, { useEffect, useMemo, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { BigButton, Card, Chip, Field, H1, P, Screen } from "../components/ui";
@@ -137,7 +138,7 @@ export default function Talk() {
   const options = [5, 10, 15, 20];
   return (
     <Screen palette={palette}>
-      <BigButton label="Back" small color={night ? colors.nightCard : colors.beige} textColor={fg} onPress={() => router.back()} style={{ alignSelf: "flex-start" }} />
+      <BigButton label="Back" small color={night ? colors.nightCard : colors.beige} textColor={fg} onPress={() => goBack()} style={{ alignSelf: "flex-start" }} />
       <Text style={{ fontSize: 48, marginTop: 8 }}>{night ? "🌙" : mode === "pray" ? "🙏" : mode === "ask" ? "❓" : mode === "grow" ? "🌱" : mode === "explore" ? "🧭" : "📖"}</Text>
       <H1 color={fg}>{MODE_TITLES[mode]}</H1>
       <P color={night ? colors.moonSoft : colors.inkSoft}>{title !== MODE_TITLES[mode] ? title : ""}</P>

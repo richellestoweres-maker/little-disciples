@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
+import { goBack } from "../../nav";
 import React, { useCallback, useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { PinGate } from "../../components/PinGate";
@@ -32,7 +33,7 @@ function confirm(title: string, message: string, onYes: () => void) {
 
 export default function ParentDashboard() {
   return (
-    <PinGate onCancel={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
+    <PinGate onCancel={() => goBack("/")}>
       <Dashboard />
     </PinGate>
   );

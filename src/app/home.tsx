@@ -1,24 +1,20 @@
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
-import { BigButton, Card, H1, P, Screen } from "../components/ui";
-import { LESSONS } from "../curriculum/lessons";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { KidAvatar, MeadowScene, TileIcon } from "../components/Illustrations";
+import { TabBar } from "../components/TabBar";
 import { currentLessonFor, store } from "../data/store";
 import { useApp } from "../state/AppState";
 import { colors, radius } from "../theme";
 import type { LessonProgress } from "../types";
 
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
-}
+type IconName = Parameters<typeof TileIcon>[0]["name"];
 
 export default function Home() {
   const { activeChild, refresh } = useApp();
   const [progress, setProgress] = useState<LessonProgress[]>([]);
+  const [showVerse, setShowVerse] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -30,74 +26,114 @@ export default function Home() {
 
   if (!activeChild) return null;
   const lesson = currentLessonFor(activeChild);
-  const inProgress = progress.find((p) => p.lessonId === lesson.id && !p.completed);
-  const done = progress.filter((p) => p.completed).length;
-  const go = (mode: string, extra: Record<string, string> = {}) => router.push({ pathname: "/talk", params: { mode, ...extra } });
+  const inProgress = progress.some((p) => p.lessonId === lesson.id && !p.completed);
+  const name = activeChild.name.trim();
+  const go = (mode: string) => router.push({ pathname: "/talk", params: { mode } });
 
   return (
-    <Screen>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <View style={{ flex: 1 }}>
-          <P>{greeting()},</P>
-          <H1>{activeChild.name.trim() ? `${activeChild.name.trim()}!` : "friend!"}</H1>
+    <SafeAreaView edges={["left", "right"]} style={{ flex: 1, backgroundColor: colors.cream }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        <View style={styles.hero}>
+          <View style={StyleSheet.absoluteFill}>
+            <MeadowScene height={320} />
+          </View>
+          <View style={styles.heroText}>
+            <Text style={styles.title}>Little Disciples</Text>
+            <Text style={styles.tagline}>Little hearts. Big faith.</Text>
+          </View>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Parent area" onPress={() => router.push("/parent")} style={{ padding: 12, borderRadius: radius.pill, backgroundColor: colors.white }}>
-          <Text style={{ fontSize: 20 }}>🔒</Text>
-        </Pressable>
-      </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Talk with my Bible teacher"
-        onPress={() => go("adventure")}
-        style={({ pressed }) => ({ alignItems: "center", marginVertical: 20, transform: [{ scale: pressed ? 0.96 : 1 }] })}
-      >
-        <View style={{ width: 150, height: 150, borderRadius: 75, backgroundColor: colors.sageDeep, alignItems: "center", justifyContent: "center", shadowColor: colors.sageDeep, shadowOpacity: 0.35, shadowRadius: 20, elevation: 6 }}>
-          <Text style={{ fontSize: 64 }}>🎙️</Text>
+        <View style={styles.body}>
+          <View style={styles.greeting}>
+            <KidAvatar size={66} age={activeChild.age} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.hi}>Hi{name ? `, ${name}` : ""}! 👋</Text>
+              <Text style={styles.sub}>Ready to grow with God today?</Text>
+            </View>
+          </View>
+
+          <View style={styles.grid}>
+            <Tile icon="book" label={inProgress ? "Continue My Bible Adventure" : "My Bible Adventure"} onPress={() => go("adventure")} />
+            <Tile icon="pray" label="Teach Me to Pray" onPress={() => router.push("/pray")} />
+            <Tile icon="question" label="Ask About God" onPress={() => go("ask")} />
+            <Tile icon="sprout" label="Growing With God" onPress={() => go("grow")} />
+            <Tile icon="games" label="Bible Games" onPress={() => router.push("/games")} />
+            <Tile icon="moon" label="Bedtime With Jesus" onPress={() => router.push({ pathname: "/talk", params: { mode: "bedtime" } })} />
+            <Tile icon="mountain" label="My Faith Journey" wide onPress={() => router.push("/journey")} />
+            <Tile icon="scroll" label="Verse of the Day" wide onPress={() => setShowVerse((v) => !v)} />
+          </View>
+
+          {showVerse ? (
+            <View style={styles.verse}>
+              <Text style={styles.verseText}>"{lesson.memoryVerse.text[activeChild.translation]}"</Text>
+              <Text style={styles.verseRef}>{lesson.memoryVerse.reference}</Text>
+            </View>
+          ) : null}
         </View>
-        <Text style={{ marginTop: 12, fontSize: 20, fontWeight: "700", color: colors.ink }}>Talk With My Bible Teacher</Text>
-      </Pressable>
-
-      <Card color={colors.goldSoft}>
-        <Text style={{ color: colors.terracottaDeep, fontWeight: "700", marginBottom: 4 }}>
-          {inProgress ? "Continue My Bible Adventure" : "Next Bible Adventure"}
-        </Text>
-        <Text style={{ fontFamily: "Georgia", fontSize: 22, fontWeight: "700", color: colors.ink }}>{lesson.title}</Text>
-        <P>{lesson.references} · Story {lesson.order} of {LESSONS.length}</P>
-        <BigButton label={inProgress ? "Keep going" : "Start the story"} emoji="📖" onPress={() => go("adventure")} style={{ marginTop: 12, marginBottom: 0 }} />
-      </Card>
-
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-        <Tile emoji="🙏" label="Teach Me to Pray" color={colors.sky} onPress={() => router.push("/pray")} />
-        <Tile emoji="🧭" label="Explore the Bible" color={colors.goldSoft} onPress={() => router.push("/bible")} />
-        <Tile emoji="❓" label="Ask About God and the Bible" color={colors.beige} onPress={() => go("ask")} />
-        <Tile emoji="🌱" label="Growing With God" color={colors.sage} onPress={() => go("grow")} />
-        <Tile emoji="🌙" label="Bedtime With Jesus" color={colors.night} dark onPress={() => go("bedtime")} />
-        <Tile emoji="🗺️" label="My Faith Journey" color={colors.terracotta} dark onPress={() => router.push("/journey")} subtitle={`${done} stories done`} />
-      </View>
-
-      <Card style={{ marginTop: 12 }}>
-        <Text style={{ color: colors.sageDeep, fontWeight: "700", marginBottom: 6 }}>Verse of the Day</Text>
-        <Text style={{ fontFamily: "Georgia", fontSize: 19, lineHeight: 27, color: colors.ink }}>"{lesson.memoryVerse.text[activeChild.translation]}"</Text>
-        <P style={{ marginTop: 6 }}>{lesson.memoryVerse.reference}</P>
-      </Card>
-    </Screen>
+      </ScrollView>
+      <TabBar />
+    </SafeAreaView>
   );
 }
 
-function Tile({ emoji, label, color, onPress, dark, subtitle }: { emoji: string; label: string; color: string; onPress: () => void; dark?: boolean; subtitle?: string }) {
+function Tile({ icon, label, onPress, wide }: { icon: IconName; label: string; onPress: () => void; wide?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => ({ width: "47.5%", minHeight: 120, borderRadius: radius.lg, backgroundColor: color, padding: 16, justifyContent: "space-between", opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => [styles.tile, wide ? styles.tileWide : null, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}
     >
-      <Text style={{ fontSize: 34 }}>{emoji}</Text>
-      <View>
-        <Text style={{ fontSize: 17, fontWeight: "700", color: dark ? colors.white : colors.ink }}>{label}</Text>
-        {subtitle ? <Text style={{ fontSize: 13, color: dark ? colors.cream : colors.inkSoft }}>{subtitle}</Text> : null}
-      </View>
+      <TileIcon name={icon} size={wide ? 52 : 46} />
+      <Text style={styles.tileLabel} numberOfLines={2}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { height: 320, overflow: "hidden" },
+  heroText: { position: "absolute", top: 40, left: 0, right: 0, alignItems: "center" },
+  title: { fontFamily: "Georgia", fontSize: 40, fontWeight: "700", color: "#4A2F1E", letterSpacing: 0.5, textShadowColor: "rgba(255,248,227,0.9)", textShadowRadius: 8 },
+  tagline: { fontSize: 18, color: "#5A4636", marginTop: 2, fontWeight: "600" },
+  body: { paddingHorizontal: 16, marginTop: -54, maxWidth: 640, width: "100%", alignSelf: "center" },
+  greeting: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    backgroundColor: "#FFFBF2",
+    borderRadius: radius.lg,
+    padding: 14,
+    shadowColor: "#8a7a60",
+    shadowOpacity: 0.18,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  hi: { fontFamily: "Georgia", fontSize: 24, fontWeight: "700", color: colors.ink },
+  sub: { fontSize: 16, color: colors.inkSoft, marginTop: 2 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginTop: 16, rowGap: 12 },
+  tile: {
+    width: "31.5%",
+    minHeight: 118,
+    backgroundColor: "#FBF3E4",
+    borderRadius: radius.lg,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: "#EFE2C8",
+    shadowColor: "#8a7a60",
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  tileWide: { width: "48.5%", minHeight: 124 },
+  tileLabel: { marginTop: 8, fontSize: 15, fontWeight: "700", color: colors.ink, textAlign: "center", lineHeight: 19 },
+  verse: { backgroundColor: colors.white, borderRadius: radius.lg, padding: 18, marginTop: 14, borderWidth: 1, borderColor: "#EFE2C8" },
+  verseText: { fontFamily: "Georgia", fontSize: 19, lineHeight: 27, color: colors.ink },
+  verseRef: { marginTop: 6, color: colors.sageDeep, fontWeight: "700" },
+});

@@ -69,7 +69,7 @@ export function MeadowScene({ height = 300, width = "100%" }: SceneProps) {
       <Path d="M0 245 Q150 225 260 245 T400 238 L400 300 L0 300 Z" fill="#8FA98A" />
       <Flowers y={250} width={400} count={18} />
       {/* Open Bible with cross */}
-      <G transform="translate(200 150)">
+      <G transform="translate(200 192)">
         <Rect x={-3.5} y={-58} width={7} height={46} rx={2} fill="#D4A548" />
         <Rect x={-16} y={-46} width={32} height={7} rx={2} fill="#D4A548" />
         <Path d="M-48 -8 Q-24 -18 0 -8 L0 14 Q-24 4 -48 14 Z" fill="#FFF9EC" stroke="#C9A45C" strokeWidth={2} />

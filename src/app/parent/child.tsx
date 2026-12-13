@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { goBack } from "../../nav";
 import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { BigButton, Card, Chip, Field, H1, P, Screen } from "../../components/ui";
@@ -90,7 +91,7 @@ export default function EditChild() {
   return (
     <Screen>
       {firstRun ? null : (
-        <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => (router.canGoBack() ? router.back() : router.replace("/parent"))} style={{ alignSelf: "flex-start" }} />
+        <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => goBack("/parent")} style={{ alignSelf: "flex-start" }} />
       )}
       {firstRun ? <Text style={{ fontSize: 44, marginTop: 12 }}>🕊️</Text> : null}
       <H1>{existing ? `Edit ${displayName(existing)}` : firstRun ? "Who's learning?" : "Add a child or teen"}</H1>

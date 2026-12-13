@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { goBack } from "../nav";
 import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { BigButton, Card, H1, H2, P, Screen } from "../components/ui";
@@ -33,7 +34,7 @@ export default function Journey() {
 
   return (
     <Screen>
-      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => router.back()} style={{ alignSelf: "flex-start" }} />
+      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => goBack()} style={{ alignSelf: "flex-start" }} />
       <H1>My Faith Journey</H1>
       <P>Every story you learn is a step on the path. God loves you the same on every step.</P>
 

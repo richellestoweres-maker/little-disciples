@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { goBack } from "../nav";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { BigButton, H1, P, Screen } from "../components/ui";
@@ -9,7 +10,7 @@ export default function Pray() {
   const go = (prayer?: string) => router.push({ pathname: "/talk", params: { mode: "pray", ...(prayer ? { prayer } : {}) } });
   return (
     <Screen>
-      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => router.back()} style={{ alignSelf: "flex-start" }} />
+      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => goBack()} style={{ alignSelf: "flex-start" }} />
       <H1>Teach Me to Pray</H1>
       <P style={{ marginBottom: 16 }}>Pick a prayer, or just start talking.</P>
       <BigButton label="Let's just talk to God" emoji="💬" onPress={() => go()} />

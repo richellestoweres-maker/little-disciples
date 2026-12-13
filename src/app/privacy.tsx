@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { goBack } from "../nav";
 import React from "react";
 import { Text, View } from "react-native";
 import { BigButton, Card, H1, H2, P, Screen } from "../components/ui";
@@ -43,7 +44,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
 export default function Privacy() {
   return (
     <Screen>
-      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={{ alignSelf: "flex-start" }} />
+      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => goBack("/")} style={{ alignSelf: "flex-start" }} />
       <H1>Privacy and safety</H1>
       {SECTIONS.map((s) => (
         <View key={s.title}>

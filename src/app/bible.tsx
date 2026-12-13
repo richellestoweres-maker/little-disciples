@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { goBack } from "../nav";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { BOOKS, type BibleBook } from "../bible/bible";
@@ -49,7 +50,7 @@ export default function BibleExplorer() {
 
   return (
     <Screen>
-      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => router.back()} style={{ alignSelf: "flex-start" }} />
+      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => goBack()} style={{ alignSelf: "flex-start" }} />
       <H1>Explore the Bible</H1>
       <P>Pick any book. Your teacher will tell it just for you.</P>
       <BigButton label="Ask me what to explore" emoji="🧭" onPress={() => router.push({ pathname: "/talk", params: { mode: "explore" } })} style={{ marginTop: 16 }} />
