@@ -180,6 +180,7 @@ async function main() {
       turn_timeout: 15, // waits up to 15 seconds of silence before gently checking in
       turn_eagerness: "patient", // waits longer before deciding a child has finished speaking
       silence_end_call_timeout: -1, // never hang up just because of silence
+      turn_model: "turn_v3", // newer, better end-of-speech detection
     },
     tts: {
       model_id: "eleven_turbo_v2", // richer than flash, still allowed for English agents
@@ -188,7 +189,21 @@ async function main() {
       similarity_boost: 0.8,
       speed: 0.95,
     },
-    conversation: { max_duration_seconds: 2700 },
+    conversation: {
+      max_duration_seconds: 2700,
+      // "interruption" is left out on purpose: the teacher finishes her sentence before listening.
+      // On speakerphones her own voice was echoing back into the mic and cutting her off.
+      client_events: [
+        "conversation_initiation_metadata",
+        "audio",
+        "user_transcript",
+        "agent_response",
+        "agent_response_correction",
+        "client_tool_call",
+        "agent_tool_response",
+        "vad_score",
+      ],
+    },
     // Helps speech recognition catch Bible names that children say.
     asr: {
       keywords: [
