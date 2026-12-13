@@ -3,6 +3,8 @@ import { goBack } from "../nav";
 import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { BigButton, Card, H1, H2, P, Screen } from "../components/ui";
+import { PathScene } from "../components/Illustrations";
+import { TabBar } from "../components/TabBar";
 import { LESSONS } from "../curriculum/lessons";
 import { MILESTONES } from "../curriculum/milestones";
 import { store } from "../data/store";
@@ -33,10 +35,12 @@ export default function Journey() {
   };
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
     <Screen>
-      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => goBack()} style={{ alignSelf: "flex-start" }} />
+      <View style={{ borderRadius: radius.lg, overflow: "hidden", marginBottom: 12 }}>
+        <PathScene height={170} />
+      </View>
       <H1>My Faith Journey</H1>
-      <P>Every story you learn is a step on the path. God loves you the same on every step.</P>
 
       <H2>Badges</H2>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
@@ -73,5 +77,7 @@ export default function Journey() {
       })}
       <P style={{ textAlign: "center", marginVertical: 16 }}>More of the Bible, all the way to Revelation, is coming soon.</P>
     </Screen>
+    <TabBar />
+    </View>
   );
 }

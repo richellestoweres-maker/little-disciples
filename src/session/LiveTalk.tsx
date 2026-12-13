@@ -8,9 +8,10 @@ import {
 } from "@elevenlabs/react-native";
 import { useKeepAwake } from "expo-keep-awake";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BigButton, Card, P } from "../components/ui";
-import { VoiceOrb, type OrbState } from "../components/VoiceOrb";
+import { TeacherAvatar } from "../components/Illustrations";
+import { type OrbState } from "../components/VoiceOrb";
 import { store } from "../data/store";
 import { colors, radius, space } from "../theme";
 import type { ChildProfile, SessionMode } from "../types";
@@ -216,19 +217,30 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
   const orb: OrbState = paused ? "paused" : !connected ? (starting || status === "connecting" ? "connecting" : "idle") : isSpeaking ? "speaking" : "listening";
   const fg = night ? colors.moon : colors.ink;
   const soft = night ? colors.moonSoft : colors.inkSoft;
+  const teacher = teacherFor(child.voiceId);
+  const lastTeacherLine = [...lines].reverse().find((l) => l.who === "teacher")?.text;
+  const statusText = paused ? "Paused" : orb === "connecting" ? "Connecting" : orb === "idle" ? "Ready" : "Live Conversation";
 
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.top}>
-        <Text style={[styles.title, { color: fg }]} numberOfLines={2}>{title}</Text>
-        <View style={[styles.timer, { backgroundColor: night ? colors.nightCard : colors.white }]}>
-          <Text style={{ color: remaining <= 120 ? colors.terracottaDeep : fg, fontWeight: "700", fontSize: 18 }} accessibilityLabel={`${fmt(remaining)} remaining`}>
-            {fmt(remaining)}
-          </Text>
+        <View style={[styles.pill, { backgroundColor: night ? colors.nightCard : "rgba(95,122,91,0.9)" }]}>
+          <View style={[styles.dot, { backgroundColor: connected && !paused ? "#7CE38B" : colors.goldSoft }]} />
+          <Text style={styles.pillText}>{statusText}</Text>
         </View>
+        <Text style={{ color: remaining <= 120 ? colors.terracottaDeep : fg, fontWeight: "800", fontSize: 18 }} accessibilityLabel={`${fmt(remaining)} remaining`}>
+          {fmt(remaining)}
+        </Text>
       </View>
+      <Text style={[styles.title, { color: fg }]} numberOfLines={1}>{title}</Text>
 
-      <VoiceOrb state={orb} night={night} />
+      <View style={{ alignItems: "center", marginTop: 8 }}>
+        <TeacherHalo speaking={orb === "speaking"} night={night}>
+          <TeacherAvatar size={190} look={teacher.look} />
+        </TeacherHalo>
+        <Waveform active={orb === "speaking" || orb === "listening"} speaking={orb === "speaking"} night={night} />
+        <Text style={{ color: soft, fontWeight: "700", marginTop: 2 }}>{orb === "speaking" ? `${teacher.name} is talking` : orb === "listening" ? "Your turn to talk" : statusText}</Text>
+      </View>
 
       {error ? (
         <Card color={night ? colors.nightCard : colors.white}>
@@ -237,30 +249,38 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
         </Card>
       ) : null}
 
-      {showCaptions ? (
-        <ScrollView style={[styles.captions, { backgroundColor: night ? colors.nightCard : colors.white }]} contentContainerStyle={{ padding: space.md }}>
-          {lines.slice(-6).map((l) => (
-            <Text key={l.id} style={{ color: l.who === "teacher" ? fg : soft, marginBottom: 6, fontSize: 16 }}>
-              {l.who === "teacher" ? "Teacher: " : `${child.name.trim() || "Me"}: `}
+      <ScrollView style={{ flex: 1, marginTop: 10 }} contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 8 }}>
+        {showCaptions ? (
+          lines.slice(-8).map((l) => (
+            <Text key={l.id} style={{ color: l.who === "teacher" ? fg : soft, marginBottom: 6, fontSize: 17, textAlign: "center" }}>
+              {l.who === "teacher" ? "" : `${child.name.trim() || "Me"}: `}
               {l.text}
             </Text>
-          ))}
-        </ScrollView>
-      ) : (
-        <View style={{ flex: 1 }} />
-      )}
+          ))
+        ) : lastTeacherLine ? (
+          <Text style={[styles.caption, { color: fg }]}>{lastTeacherLine}</Text>
+        ) : null}
+      </ScrollView>
 
       <View style={styles.controls}>
-        <RoundBtn label={paused ? "Resume" : "Pause"} icon={paused ? "▶" : "⏸"} onPress={togglePause} night={night} />
         <RoundBtn label="Repeat" icon="↺" onPress={repeat} night={night} />
-        <RoundBtn label="Captions" icon="CC" onPress={() => setShowCaptions((v) => !v)} night={night} active={showCaptions} />
-        <RoundBtn label="Parent" icon="👤" onPress={() => setShowParent((v) => !v)} night={night} active={showParent} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={paused ? "Resume" : "Pause"}
+          onPress={togglePause}
+          style={({ pressed }) => [styles.bigMic, { backgroundColor: paused ? colors.beige : colors.gold, transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+        >
+          <Text style={{ fontSize: 34, color: colors.white }}>{paused ? "▶" : "🎙️"}</Text>
+        </Pressable>
         <RoundBtn label="End" icon="■" onPress={finish} night={night} danger />
+      </View>
+      <View style={{ flexDirection: "row", justifyContent: "center", gap: 18, marginBottom: 6 }}>
+        <Pressable onPress={() => setShowCaptions((v) => !v)}><Text style={{ color: soft, fontWeight: "600" }}>{showCaptions ? "Hide words" : "Show all words"}</Text></Pressable>
+        <Pressable onPress={() => setShowParent((v) => !v)}><Text style={{ color: soft, fontWeight: "600" }}>Parent controls</Text></Pressable>
       </View>
 
       {showParent ? (
         <Card color={night ? colors.nightCard : colors.creamDeep}>
-          <Text style={{ color: fg, fontWeight: "700", marginBottom: 8 }}>Parent controls</Text>
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
             <BigButton label="+2 minutes" small onPress={() => addTime(2)} color={colors.sageDeep} />
             <BigButton label="+5 minutes" small onPress={() => addTime(5)} color={colors.sageDeep} />
@@ -280,6 +300,51 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
   );
 }
 
+function TeacherHalo({ children, speaking, night }: { children: React.ReactNode; speaking: boolean; night: boolean }) {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    pulse.setValue(0);
+    if (!speaking) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [speaking, pulse]);
+  const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
+  return (
+    <View style={{ alignItems: "center", justifyContent: "center", width: 240, height: 240 }}>
+      <Animated.View style={{ position: "absolute", width: 236, height: 236, borderRadius: 118, backgroundColor: night ? "rgba(233,223,200,0.15)" : "rgba(255,255,255,0.55)", transform: [{ scale }] }} />
+      <View style={{ width: 206, height: 206, borderRadius: 103, borderWidth: 6, borderColor: night ? colors.goldSoft : "#FFF6DD", overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.white }}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
+function Waveform({ active, speaking, night }: { active: boolean; speaking: boolean; night: boolean }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(() => setTick((n) => n + 1), 140);
+    return () => clearInterval(t);
+  }, [active]);
+  const bars = 23;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", height: 40, gap: 3, marginTop: 6 }}>
+      {Array.from({ length: bars }, (_, i) => {
+        const mid = 1 - Math.abs(i - (bars - 1) / 2) / ((bars - 1) / 2);
+        const wobble = active ? (Math.sin(tick * 0.9 + i * 1.7) + 1) / 2 : 0.1;
+        const h = 4 + (speaking ? 30 : 10) * mid * wobble;
+        return <View key={i} style={{ width: 4, height: h, borderRadius: 2, backgroundColor: night ? colors.goldSoft : "#9B86D6", opacity: 0.85 }} />;
+      })}
+    </View>
+  );
+}
+
 function RoundBtn({ label, icon, onPress, night, danger, active }: { label: string; icon: string; onPress: () => void; night?: boolean; danger?: boolean; active?: boolean }) {
   const bg = danger ? colors.terracotta : active ? colors.sageDeep : night ? colors.nightCard : colors.white;
   const fg = danger || active ? colors.white : night ? colors.moon : colors.ink;
@@ -294,11 +359,14 @@ function RoundBtn({ label, icon, onPress, night, danger, active }: { label: stri
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  title: { fontFamily: "Georgia", fontSize: 22, fontWeight: "700", flexShrink: 1 },
-  timer: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
-  captions: { maxHeight: 180, borderRadius: radius.md, marginBottom: space.md },
-  controls: { flexDirection: "row", justifyContent: "space-between", marginBottom: space.md },
-  roundWrap: { alignItems: "center", minWidth: 56 },
-  round: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  pill: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  pillText: { color: colors.white, fontWeight: "700", fontSize: 15 },
+  title: { fontFamily: "Georgia", fontSize: 20, fontWeight: "700", textAlign: "center", marginTop: 10 },
+  caption: { fontFamily: "Georgia", fontSize: 21, lineHeight: 29, textAlign: "center" },
+  controls: { flexDirection: "row", justifyContent: "space-around", alignItems: "center", marginVertical: 10 },
+  bigMic: { width: 92, height: 92, borderRadius: 46, alignItems: "center", justifyContent: "center", borderWidth: 6, borderColor: "#F8E7B8", shadowColor: colors.gold, shadowOpacity: 0.6, shadowRadius: 18, elevation: 8 },
+  roundWrap: { alignItems: "center", minWidth: 64 },
+  round: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
 });

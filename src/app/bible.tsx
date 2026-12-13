@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { BOOKS, type BibleBook } from "../bible/bible";
 import { BigButton, H1, H2, P, Screen } from "../components/ui";
+import { TabBar } from "../components/TabBar";
 import { colors, radius } from "../theme";
 
 export default function BibleExplorer() {
@@ -49,8 +50,8 @@ export default function BibleExplorer() {
   );
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
     <Screen>
-      <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => goBack()} style={{ alignSelf: "flex-start" }} />
       <H1>Explore the Bible</H1>
       <P>Pick any book. Your teacher will tell it just for you.</P>
       <BigButton label="Ask me what to explore" emoji="🧭" onPress={() => router.push({ pathname: "/talk", params: { mode: "explore" } })} style={{ marginTop: 16 }} />
@@ -60,5 +61,7 @@ export default function BibleExplorer() {
       {section("NT")}
       <View style={{ height: 24 }} />
     </Screen>
+    <TabBar />
+    </View>
   );
 }

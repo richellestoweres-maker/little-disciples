@@ -1,7 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { goBack } from "../nav";
 import React, { useEffect, useMemo, useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ArkScene, MeadowScene, NightScene, PathScene, SeaScene, SunsetScene } from "../components/Illustrations";
+import { lessonById } from "../curriculum/lessons";
 import { BigButton, Card, Chip, Field, H1, P, Screen } from "../components/ui";
 import { config, voiceAvailability, VOICE_UNAVAILABLE_TEXT } from "../config";
 import { BOOKS } from "../bible/bible";
@@ -13,7 +16,7 @@ import { teacherFor } from "../session/teachers";
 import { TeacherPicker } from "../components/TeacherPicker";
 import type { LiveTalkProps } from "../session/LiveTalk";
 import { useApp } from "../state/AppState";
-import { colors, dayPalette, nightPalette } from "../theme";
+import { colors, dayPalette, nightPalette, radius } from "../theme";
 import { displayName, type LessonProgress, type SessionMode, type VerseProgress } from "../types";
 
 // Load the voice module only when it can actually run (never in Expo Go or on the web),
@@ -43,6 +46,7 @@ export default function Talk() {
 
   const [minutes, setMinutes] = useState<number>(activeChild?.defaultMinutes ?? 10);
   const [custom, setCustom] = useState("");
+  const [showCustom, setShowCustom] = useState(false);
   const [phase, setPhase] = useState<"setup" | "live" | "done">("setup");
   const [summary, setSummary] = useState("");
   const [progress, setProgress] = useState<LessonProgress[] | null>(null);
@@ -105,7 +109,7 @@ export default function Talk() {
       setPhase("done");
     };
     return (
-      <Screen palette={palette} scroll={false}>
+      <Screen palette={night ? palette : { ...palette, bg: "#ECE7F6" }} scroll={false}>
         {LiveTalk ? (
           <LiveTalk
             child={activeChild}
@@ -134,62 +138,126 @@ export default function Talk() {
     );
   }
 
-  // Setup: choose session length.
+  // Setup: storybook header, teacher choice, session length, start.
   const options = [5, 10, 15, 20];
+  const Scene = sceneFor(mode, activeChild.currentLessonId);
+  const eyebrow = mode === "adventure" ? (resuming ? "Keep Going" : "Today's Story") : mode === "explore" ? "Let's Explore" : mode === "bedtime" ? "Tonight's Story" : null;
+  const sub = mode === "adventure" || mode === "bedtime" ? lessonById(activeChild.currentLessonId)?.references : mode === "explore" ? undefined : MODE_SUBTITLES[mode];
+  const cardBg = night ? colors.nightCard : "#FFF9EC";
   return (
-    <Screen palette={palette}>
-      <BigButton label="Back" small color={night ? colors.nightCard : colors.beige} textColor={fg} onPress={() => goBack()} style={{ alignSelf: "flex-start" }} />
-      <Text style={{ fontSize: 48, marginTop: 8 }}>{night ? "🌙" : mode === "pray" ? "🙏" : mode === "ask" ? "❓" : mode === "grow" ? "🌱" : mode === "explore" ? "🧭" : "📖"}</Text>
-      <H1 color={fg}>{MODE_TITLES[mode]}</H1>
-      <P color={night ? colors.moonSoft : colors.inkSoft}>{title !== MODE_TITLES[mode] ? title : ""}</P>
-
-      <Card color={palette.card} style={{ marginTop: 20 }}>
-        <Text style={{ color: fg, fontWeight: "700", marginBottom: 12 }}>Who do you want to talk to?</Text>
-        <TeacherPicker
-          value={activeChild.voiceId}
-          dark={night}
-          onChange={async (voiceId) => {
-            if (voiceId === activeChild.voiceId) return;
-            await store.saveChild({ ...activeChild, voiceId }).catch(() => {});
-            await refresh();
-          }}
-        />
-      </Card>
-
-      <Card color={palette.card}>
-        <Text style={{ color: fg, fontWeight: "700", marginBottom: 12 }}>How long should we talk?</Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {options.map((m) => (
-            <Chip key={m} label={`${m} min`} selected={minutes === m && !custom} onPress={() => { setCustom(""); setMinutes(m); }} dark={night} />
-          ))}
+    <SafeAreaView edges={["left", "right", "bottom"]} style={{ flex: 1, backgroundColor: palette.bg }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <View style={{ height: 300, overflow: "hidden" }}>
+          <Scene height={300} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => goBack()} style={[setupStyles.back, { backgroundColor: night ? "rgba(42,49,69,0.9)" : "rgba(255,253,249,0.9)" }]}>
+            <Text style={{ fontSize: 24, color: fg, marginTop: -2 }}>‹</Text>
+          </Pressable>
+          <Text style={[setupStyles.screenTitle, { color: night ? colors.moon : colors.ink }]}>{MODE_TITLES[mode]}</Text>
         </View>
-        <Field
-          label="Or a custom length (3 to 45 minutes)"
-          value={custom}
-          keyboardType="number-pad"
-          style={night ? { backgroundColor: colors.night, color: colors.moon, borderColor: colors.nightCard } : undefined}
-          onChangeText={(t) => {
-            const d = t.replace(/\D/g, "").slice(0, 2);
-            setCustom(d);
-            const n = Number(d);
-            if (n >= 3 && n <= 45) setMinutes(n);
-          }}
-        />
-      </Card>
 
-      {!voice.ok ? <P color={night ? colors.moonSoft : colors.terracottaDeep} style={{ marginBottom: 12 }}>{VOICE_UNAVAILABLE_TEXT[voice.reason]}</P> : null}
+        <View style={setupStyles.body}>
+          <View style={[setupStyles.storyCard, { backgroundColor: cardBg }]}>
+            {eyebrow ? <Text style={[setupStyles.eyebrow, { color: night ? colors.moonSoft : colors.inkSoft }]}>{eyebrow}</Text> : null}
+            <Text style={[setupStyles.storyTitle, { color: fg }]}>{title}</Text>
+            {sub ? <Text style={[setupStyles.storySub, { color: night ? colors.moonSoft : colors.inkSoft }]}>{sub}</Text> : null}
+          </View>
 
-      <BigButton
-        label={voice.ok ? "Start talking" : "Start read-aloud practice"}
-        emoji={voice.ok ? "🎙️" : "📖"}
-        onPress={() => setPhase("live")}
-        disabled={!ctx}
-        color={night ? colors.goldSoft : colors.sageDeep}
-        textColor={night ? colors.night : colors.white}
-      />
-      <P color={night ? colors.moonSoft : colors.inkSoft} style={{ fontSize: 14 }}>
-        A grown up should stay nearby. The teacher is an AI helper, not a real person.
-      </P>
-    </Screen>
+          {night ? (
+            <View style={[setupStyles.panel, { backgroundColor: "rgba(42,49,69,0.7)" }]}>
+              {["Talk about your day", "A Bible story", "A few questions", "A life lesson", "A bedtime prayer", "A peaceful goodnight"].map((t) => (
+                <View key={t} style={setupStyles.checkRow}>
+                  <View style={setupStyles.check}><Text style={{ color: colors.night, fontWeight: "800", fontSize: 13 }}>✓</Text></View>
+                  <Text style={{ color: colors.moon, fontSize: 16 }}>{t}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          <Text style={[setupStyles.label, { color: fg }]}>Who do you want to talk to?</Text>
+          <TeacherPicker
+            value={activeChild.voiceId}
+            dark={night}
+            onChange={async (voiceId) => {
+              if (voiceId === activeChild.voiceId) return;
+              await store.saveChild({ ...activeChild, voiceId }).catch(() => {});
+              await refresh();
+            }}
+          />
+
+          <Text style={[setupStyles.label, { color: fg }]}>How long?</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center" }}>
+            {options.map((m) => (
+              <Chip key={m} label={`${m} min`} selected={minutes === m && !showCustom} onPress={() => { setShowCustom(false); setCustom(""); setMinutes(m); }} dark={night} />
+            ))}
+            <Chip label="Custom" selected={showCustom} onPress={() => setShowCustom(true)} dark={night} />
+          </View>
+          {showCustom ? (
+            <Field
+              label="Minutes (3 to 45)"
+              value={custom}
+              keyboardType="number-pad"
+              style={night ? { backgroundColor: colors.night, color: colors.moon, borderColor: colors.nightCard } : undefined}
+              onChangeText={(t) => {
+                const d = t.replace(/\D/g, "").slice(0, 2);
+                setCustom(d);
+                const n = Number(d);
+                if (n >= 3 && n <= 45) setMinutes(n);
+              }}
+            />
+          ) : null}
+
+          {!voice.ok ? <P color={night ? colors.moonSoft : colors.terracottaDeep} style={{ marginTop: 12, textAlign: "center" }}>{VOICE_UNAVAILABLE_TEXT[voice.reason]}</P> : null}
+
+          <Pressable
+            accessibilityRole="button"
+            disabled={!ctx}
+            onPress={() => setPhase("live")}
+            style={({ pressed }) => [setupStyles.start, { backgroundColor: night ? colors.goldSoft : "#5F8A4E", borderColor: night ? "#F8E7B8" : "#B9D3A4", opacity: ctx ? 1 : 0.5, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+          >
+            <Text style={[setupStyles.startText, { color: night ? colors.night : colors.white }]}>
+              {voice.ok ? (night ? "Start Bedtime Session" : "Let's Begin") : "Start read-aloud practice"}  ▶
+            </Text>
+          </Pressable>
+          <Text style={{ color: night ? colors.moonSoft : colors.inkSoft, fontSize: 13, textAlign: "center", marginTop: 10 }}>
+            A grown up should stay nearby. The teacher is an AI helper, not a real person.
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
+
+const MODE_SUBTITLES: Partial<Record<SessionMode, string>> = {
+  pray: "Let's talk with God together",
+  ask: "Ask anything about God and the Bible",
+  grow: "Learn to be more like Jesus",
+};
+
+function sceneFor(mode: SessionMode, lessonId: string) {
+  if (mode === "bedtime") return NightScene;
+  if (mode === "pray") return SunsetScene;
+  if (mode === "grow" || mode === "explore") return PathScene;
+  if (mode === "adventure") {
+    if (lessonId === "gen-04-noah") return ArkScene;
+    if (lessonId === "exo-04-red-sea") return SeaScene;
+    if (lessonId === "gen-10-jacob-ladder" || lessonId === "gen-06-abram-call") return NightScene;
+    return MeadowScene;
+  }
+  return MeadowScene;
+}
+
+const setupStyles = StyleSheet.create({
+  back: { position: "absolute", top: 44, left: 16, width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  screenTitle: { position: "absolute", top: 50, left: 70, right: 70, textAlign: "center", fontFamily: "Georgia", fontSize: 24, fontWeight: "700", textShadowColor: "rgba(255,255,255,0.6)", textShadowRadius: 6 },
+  body: { paddingHorizontal: 18, marginTop: -60, maxWidth: 640, width: "100%", alignSelf: "center" },
+  storyCard: { borderRadius: 24, paddingVertical: 18, paddingHorizontal: 16, alignItems: "center", borderWidth: 1, borderColor: "rgba(201,164,92,0.35)", shadowColor: "#8a7a60", shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  eyebrow: { fontSize: 16, fontWeight: "600" },
+  storyTitle: { fontFamily: "Georgia", fontSize: 26, fontWeight: "700", textAlign: "center", marginTop: 2 },
+  storySub: { fontSize: 16, marginTop: 4, textAlign: "center" },
+  panel: { borderRadius: 20, padding: 16, marginTop: 14 },
+  checkRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
+  check: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.goldSoft, alignItems: "center", justifyContent: "center" },
+  label: { fontSize: 17, fontWeight: "700", textAlign: "center", marginTop: 22, marginBottom: 10 },
+  start: { marginTop: 22, borderRadius: radius.pill, paddingVertical: 18, alignItems: "center", borderWidth: 4 },
+  startText: { fontSize: 22, fontWeight: "800" },
+});
