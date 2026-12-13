@@ -135,6 +135,17 @@ async function main() {
   const saved = existsSync(OUTPUT) ? JSON.parse(await readFile(OUTPUT, "utf8")) : { tools: {} };
   const agentId = process.env.ELEVENLABS_AGENT_ID || saved.agentId;
 
+  // Reuse tools that already exist in the account (matched by name), so re-running never makes duplicates.
+  try {
+    const existing = await call("GET", "/v1/convai/tools");
+    for (const item of existing.tools ?? []) {
+      const n = item.tool_config?.name;
+      if (n && TOOLS.some((t) => t.name === n) && !saved.tools[n]) saved.tools[n] = item.id;
+    }
+  } catch (e) {
+    console.log("Could not list existing tools, creating new ones.");
+  }
+
   const toolIds = [];
   for (const t of TOOLS) {
     const tool_config = {
@@ -212,6 +223,10 @@ async function main() {
   saved.agentId = id;
   await writeFile(OUTPUT, JSON.stringify(saved, null, 2));
   console.log("\nDone. Your agent ID is:\n  " + id + "\nAdd it to Supabase as the secret ELEVENLABS_AGENT_ID.");
+  if (process.env.GITHUB_OUTPUT) await writeFile(process.env.GITHUB_OUTPUT, `agent_id=${id}\n`, { flag: "a" });
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await writeFile(process.env.GITHUB_STEP_SUMMARY, `## Voice agent ready\n\nAgent ID: \`${id}\`\n\nAdd it to Supabase as the secret ELEVENLABS_AGENT_ID, and to GitHub as the variable ELEVENLABS_AGENT_ID.\n`, { flag: "a" });
+  }
 }
 
 main().catch((e) => {
