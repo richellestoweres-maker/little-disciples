@@ -1,0 +1,7 @@
+project_id = "little-disciples"
+
+[functions.start-conversation]
+verify_jwt = true
+
+[functions.delete-family-data]
+verify_jwt = true
