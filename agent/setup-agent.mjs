@@ -182,10 +182,11 @@ async function main() {
       silence_end_call_timeout: -1, // never hang up just because of silence
     },
     tts: {
-      model_id: "eleven_flash_v2",
+      model_id: "eleven_turbo_v2", // richer than flash, still allowed for English agents
       ...(VOICE_ID ? { voice_id: VOICE_ID } : {}),
-      stability: 0.6,
-      speed: 0.92,
+      stability: 0.3, // lower = more expressive, less monotone
+      similarity_boost: 0.8,
+      speed: 1.0,
     },
     conversation: { max_duration_seconds: 2700 },
     // Helps speech recognition catch Bible names that children say.
