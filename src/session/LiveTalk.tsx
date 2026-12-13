@@ -14,6 +14,7 @@ import { VoiceOrb, type OrbState } from "../components/VoiceOrb";
 import { store } from "../data/store";
 import { colors, radius, space } from "../theme";
 import type { ChildProfile, SessionMode } from "../types";
+import { readPassage } from "../bible/bible";
 import { useSessionTools } from "./useSessionTools";
 
 export type LiveTalkProps = {
@@ -77,6 +78,7 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
   useConversationClientTool("complete_lesson", (p: any) => tools.completeLesson(p));
   useConversationClientTool("update_verse", (p: any) => tools.updateVerse(p));
   useConversationClientTool("flag_for_parent", (p: any) => tools.flagForParent(p));
+  useConversationClientTool("read_bible", (p: any) => readPassage(child.translation, p ?? {}));
   useConversationClientTool("get_time_remaining", () => {
     const sec = Math.round(remainingRef.current);
     return `${sec} seconds remain (${Math.floor(sec / 60)} minutes and ${sec % 60} seconds).${sec > 120 ? " Keep teaching." : " Begin a calm closing now."}`;
@@ -238,7 +240,7 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
         <ScrollView style={[styles.captions, { backgroundColor: night ? colors.nightCard : colors.white }]} contentContainerStyle={{ padding: space.md }}>
           {lines.slice(-6).map((l) => (
             <Text key={l.id} style={{ color: l.who === "teacher" ? fg : soft, marginBottom: 6, fontSize: 16 }}>
-              {l.who === "teacher" ? "Teacher: " : `${child.name}: `}
+              {l.who === "teacher" ? "Teacher: " : `${child.name.trim() || "Me"}: `}
               {l.text}
             </Text>
           ))}

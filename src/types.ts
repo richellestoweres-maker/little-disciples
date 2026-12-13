@@ -1,15 +1,20 @@
-export type AgeGroup = "little_disciples" | "faith_explorers" | "kingdom_builders";
+export type AgeGroup = "little_disciples" | "faith_explorers" | "kingdom_builders" | "rooted";
 
 export const AGE_GROUPS: Record<AgeGroup, { label: string; ages: string; min: number; max: number }> = {
   little_disciples: { label: "Little Disciples", ages: "3 to 5", min: 3, max: 5 },
   faith_explorers: { label: "Faith Explorers", ages: "6 to 8", min: 6, max: 8 },
   kingdom_builders: { label: "Kingdom Builders", ages: "9 to 12", min: 9, max: 12 },
+  rooted: { label: "Rooted", ages: "13 to 17", min: 13, max: 17 },
 };
+
+export const MIN_AGE = 3;
+export const MAX_AGE = 17;
 
 export function ageGroupFor(age: number): AgeGroup {
   if (age <= 5) return "little_disciples";
   if (age <= 8) return "faith_explorers";
-  return "kingdom_builders";
+  if (age <= 12) return "kingdom_builders";
+  return "rooted";
 }
 
 export type Tradition =
@@ -72,7 +77,12 @@ export type LessonProgress = {
   updatedAt: string;
 };
 
-export type SessionMode = "adventure" | "pray" | "ask" | "grow" | "bedtime";
+export type SessionMode = "adventure" | "pray" | "ask" | "grow" | "bedtime" | "explore";
+
+// Name is optional. Use this anywhere a name is shown or spoken.
+export function displayName(c: { name: string }) {
+  return c.name.trim() || "Friend";
+}
 
 export type SessionLog = {
   id: string;

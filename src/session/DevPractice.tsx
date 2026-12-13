@@ -4,6 +4,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { Banner, BigButton, Card, P } from "../components/ui";
+import { BOOKS, getChapter } from "../bible/bible";
 import { lessonById, questionsFor } from "../curriculum/lessons";
 import { prayerById } from "../curriculum/prayers";
 import { store } from "../data/store";
@@ -18,6 +19,7 @@ export default function DevPractice({
   mode,
   minutes,
   prayerTopicId,
+  passage,
   reason,
   night,
   onFinished,
@@ -26,6 +28,7 @@ export default function DevPractice({
   mode: SessionMode;
   minutes: number;
   prayerTopicId?: string;
+  passage?: { bookId: string; chapter: number };
   reason: string;
   night: boolean;
   onFinished: (summary: string) => void;
@@ -36,6 +39,11 @@ export default function DevPractice({
   const [showAnswer, setShowAnswer] = useState(false);
   const tools = useSessionTools({ childId: child.id, sessionId });
   const startedRef = useRef(false);
+  const [chapterText, setChapterText] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (mode !== "explore" || !passage) return;
+    getChapter(child.translation, passage.bookId, passage.chapter).then(setChapterText).catch(() => setChapterText([]));
+  }, [mode, passage, child.translation]);
 
   useEffect(() => {
     if (startedRef.current) return;
@@ -55,6 +63,17 @@ export default function DevPractice({
         { kind: "info", title: "Your own words", body: topic.ownWordsPrompt },
       ];
     }
+    if (mode === "explore") {
+      const book = BOOKS.find((b) => b.id === passage?.bookId);
+      if (!book || !chapterText) return [{ kind: "info", title: "Loading", body: "Getting the Bible text..." }];
+      if (!chapterText.length) return [{ kind: "info", title: "Could not load", body: "The Bible text could not be loaded. Check your internet connection." }];
+      const chunks: Step[] = [];
+      for (let s = 0; s < chapterText.length; s += 4) {
+        const part = chapterText.slice(s, s + 4).map((v, k) => (v ? `${s + k + 1}. ${v}` : "")).filter(Boolean).join("\n");
+        chunks.push({ kind: "story", title: `${book.name} ${passage!.chapter}`, body: part });
+      }
+      return [{ kind: "info", title: "Read it together", body: "Read a few verses aloud, then talk about what they mean." }, ...chunks];
+    }
     if (mode === "ask" || mode === "grow") {
       return [{ kind: "info", title: "Needs live voice", body: "This mode needs live voice." }];
     }
@@ -67,7 +86,7 @@ export default function DevPractice({
       { kind: "verse", title: `Memory verse, ${lesson.memoryVerse.reference}`, body: lesson.memoryVerse.text[child.translation] },
       ...lesson.prayer.map((p) => ({ kind: "prayer" as const, title: "Repeat after me", body: p })),
     ];
-  }, [mode, prayerTopicId, child.age, child.translation, lesson]);
+  }, [mode, prayerTopicId, child.age, child.translation, lesson, chapterText, passage]);
 
   const step = steps[i];
   const isLast = i >= steps.length - 1;
@@ -101,7 +120,7 @@ export default function DevPractice({
       </P>
       <Card color={night ? colors.nightCard : colors.white} style={{ minHeight: 220 }}>
         <Text style={{ color: colors.terracotta, fontWeight: "700", marginBottom: 8 }}>{step.title}</Text>
-        <Text style={{ color: fg, fontSize: step.kind === "prayer" ? 26 : 20, lineHeight: step.kind === "prayer" ? 34 : 28, fontFamily: "Georgia" }}>{step.body}</Text>
+        <Text style={{ color: fg, fontSize: step.kind === "prayer" ? 26 : mode === "explore" ? 18 : 20, lineHeight: step.kind === "prayer" ? 34 : 28, fontFamily: "Georgia" }}>{step.body}</Text>
         {step.answer ? (
           showAnswer ? (
             <P style={{ marginTop: 12 }} color={colors.sageDeep}>Good answers: {step.answer}</P>

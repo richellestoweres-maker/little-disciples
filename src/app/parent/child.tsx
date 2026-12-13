@@ -7,7 +7,7 @@ import { LESSONS } from "../../curriculum/lessons";
 import { store } from "../../data/store";
 import { useApp } from "../../state/AppState";
 import { colors } from "../../theme";
-import { AGE_GROUPS, ageGroupFor, TRADITIONS, TRANSLATIONS, type SessionMode, type Tradition, type Translation } from "../../types";
+import { AGE_GROUPS, ageGroupFor, displayName, MAX_AGE, MIN_AGE, TRADITIONS, TRANSLATIONS, type SessionMode, type Tradition, type Translation } from "../../types";
 
 const NUDGE_TIMES = ["07:00", "07:30", "08:00", "15:30", "19:00", "19:30"];
 const NUDGE_MODES: { id: SessionMode; label: string }[] = [
@@ -27,7 +27,7 @@ export default function EditChild() {
   const existing = children.find((c) => c.id === id);
 
   const [name, setName] = useState(existing?.name ?? "");
-  const [age, setAge] = useState<number>(existing?.age ?? 5);
+  const [age, setAge] = useState<number | null>(existing?.age ?? null);
   const [translation, setTranslation] = useState<Translation>(existing?.translation ?? "WEB");
   const [tradition, setTradition] = useState<Tradition>(existing?.tradition ?? "nondenominational");
   const [notes, setNotes] = useState(existing?.traditionNotes ?? "");
@@ -47,7 +47,7 @@ export default function EditChild() {
       const saved = await store.saveChild({
         id: existing?.id,
         name: name.trim(),
-        age,
+        age: age ?? MIN_AGE,
         translation,
         tradition,
         traditionNotes: notes.trim(),
@@ -86,19 +86,19 @@ export default function EditChild() {
   return (
     <Screen>
       <BigButton label="Back" small color={colors.beige} textColor={colors.ink} onPress={() => (router.canGoBack() ? router.back() : router.replace("/parent"))} style={{ alignSelf: "flex-start" }} />
-      <H1>{existing ? `Edit ${existing.name}` : "Add a child"}</H1>
-      <P style={{ marginBottom: 16 }}>First name only, please.</P>
+      <H1>{existing ? `Edit ${displayName(existing)}` : "Add a child or teen"}</H1>
+      <P style={{ marginBottom: 16 }}>Age is needed so the teacher can explain things at the right level.</P>
 
-      <Field label="First name" value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
+      <Field label="First name or nickname (optional)" value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" placeholder="The teacher will say friend if blank" />
 
       <Card>
-        <Text style={{ fontWeight: "700", color: colors.ink, marginBottom: 8 }}>Age</Text>
+        <Text style={{ fontWeight: "700", color: colors.ink, marginBottom: 8 }}>Age (required)</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {Array.from({ length: 10 }, (_, i) => i + 3).map((a) => (
+          {Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => i + MIN_AGE).map((a) => (
             <Chip key={a} label={String(a)} selected={age === a} onPress={() => setAge(a)} />
           ))}
         </View>
-        <P>Group: {AGE_GROUPS[ageGroupFor(age)].label}</P>
+        {age ? <P>Group: {AGE_GROUPS[ageGroupFor(age)].label}, ages {AGE_GROUPS[ageGroupFor(age)].ages}</P> : null}
       </Card>
 
       <Card>
@@ -164,8 +164,8 @@ export default function EditChild() {
       </Card>
 
       {err ? <P color={colors.danger}>{err}</P> : null}
-      <BigButton label="Save" onPress={save} loading={busy} disabled={!name.trim()} />
-      {existing ? <BigButton label={`Remove ${existing.name}`} small color={colors.danger} onPress={remove} /> : null}
+      <BigButton label="Save" onPress={save} loading={busy} disabled={!age} />
+      {existing ? <BigButton label={`Remove ${displayName(existing)}`} small color={colors.danger} onPress={remove} /> : null}
     </Screen>
   );
 }

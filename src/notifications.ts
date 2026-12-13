@@ -12,6 +12,7 @@ const MESSAGES: Record<SessionMode, string> = {
   ask: "Got a question about God? Teacher Hope is ready.",
   grow: "Time to grow with God today.",
   bedtime: "Time for Bedtime With Jesus.",
+  explore: "Time to explore the Bible!",
 };
 
 export type NudgeData = { kind: "nudge"; childId: string; mode: SessionMode };
@@ -60,7 +61,7 @@ export async function syncDailyNudge(child: ChildProfile): Promise<boolean> {
   if (!(await ensurePermission())) return false;
   const data: NudgeData = { kind: "nudge", childId: child.id, mode: child.nudgeMode };
   await Notifications.scheduleNotificationAsync({
-    content: { title: `${child.name}, ${MESSAGES[child.nudgeMode]}`, body: "Tap to start.", data },
+    content: { title: child.name.trim() ? `${child.name.trim()}, ${MESSAGES[child.nudgeMode]}` : MESSAGES[child.nudgeMode], body: "Tap to start.", data },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour: Number(m[1]),

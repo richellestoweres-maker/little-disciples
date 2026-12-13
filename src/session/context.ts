@@ -3,7 +3,8 @@
 // and passed in fresh each time.
 import { lessonById, nextLesson, questionsFor, type Lesson } from "../curriculum/lessons";
 import { prayerById } from "../curriculum/prayers";
-import { AGE_GROUPS, ageGroupFor, TRADITIONS, TRANSLATIONS, type AgeGroup, type ChildProfile, type LessonProgress, type SessionMode, type VerseProgress } from "../types";
+import { BOOKS } from "../bible/bible";
+import { AGE_GROUPS, ageGroupFor, displayName, TRADITIONS, TRANSLATIONS, type AgeGroup, type ChildProfile, type LessonProgress, type SessionMode, type VerseProgress } from "../types";
 
 export const TEACHER_NAME = "Teacher Hope";
 
@@ -14,6 +15,8 @@ const AGE_GUIDANCE: Record<AgeGroup, string> = {
     "This child is 6 to 8. Use clear, simple sentences and vivid storytelling. Ask short what, who and why questions, plus one question about their own life. Explain any hard word right away.",
   kingdom_builders:
     "This child is 9 to 12. Use richer vocabulary and more detail. Ask why and how questions, invite them to think about what characters felt and chose, and connect the story to the bigger story of God's plan and to Jesus when it fits naturally. Treat their questions with respect.",
+  rooted:
+    "This is a teenager, 13 to 17. Talk with them, not down to them: warm, real, respectful, never childish, and no baby praise. Go deeper: historical and cultural background, what the original words mean, how the passage fits the whole Bible story and points to Jesus, and honest discussion of hard questions and doubts. Connect to teen life such as friendships, identity, pressure, school, phones and social media, family, and the future. Ask open questions like 'What do you think?' and 'Where do you see this in your own life?' Let them disagree and wonder out loud. Keep turns a bit longer, but still let them talk more than you. Skip wiggle breaks and silly sounds.",
 };
 
 const MODE_INSTRUCTIONS: Record<SessionMode, string> = {
@@ -25,6 +28,8 @@ const MODE_INSTRUCTIONS: Record<SessionMode, string> = {
     "ASK ABOUT GOD AND THE BIBLE. Let the child ask any question about God, Jesus, the Holy Spirit, heaven, prayer, how to live, or anything in the Bible from Genesis to Revelation: people, places, animals, miracles, words, books of the Bible, and how the Bible came to be. Answer simply and warmly from Scripture. If the answer is a Bible story, tell a short version of it. Ask a follow up question to check understanding. If they run out of questions, offer ideas such as 'Want to hear about the biggest fish in the Bible?' or ask a wondering question such as 'What do you think God is like?' Follow the rules for questions where the Bible is not clear or Christians differ.",
   grow:
     "GROWING WITH GOD. Teach one character trait through everyday scenarios with siblings, friends, school, parents and pets. Use the trait listed in the lesson material. Pattern: introduce the trait with a short Bible example, then give a pretend situation and ask 'What could you do?', then talk about their answer kindly. Do two or three scenarios. End with a short prayer asking God for help with this trait.",
+  explore:
+    "BIBLE EXPLORER. The family picked a part of the Bible to explore, shown in the lesson material. First call read_bible to get the exact text. Then tell it the way you tell stories to this age: in small parts, in your own words, explaining what it means, with questions one at a time and the child saying ideas back in their own words. Quote a verse exactly only from what read_bible returned. If the passage is long, cover the main part well rather than everything. End with what it means for the child's life and a short prayer. If the child wants another passage, read that one with read_bible too. Follow the rules for hard passages.",
   bedtime:
     "BEDTIME WITH JESUS. Speak softly, slowly and calmly. Keep everything peaceful. Order: ask about the child's day (one or two questions), a short gentle telling of today's lesson story, two or three easy questions, the life lesson in one or two sentences, a repeat after me bedtime prayer, and a peaceful goodnight. Avoid exciting games or loud praise. If the story has a scary part, keep it extra gentle. When time is almost up, wind down with the prayer and goodnight.",
 };
@@ -64,9 +69,10 @@ export type BuildArgs = {
   verses: VerseProgress[];
   prayerTopicId?: string;
   familyPrayerRequests: string[];
+  passage?: { bookId: string; chapter: number };
 };
 
-export function buildSessionContext({ child, mode, minutes, progress, verses, prayerTopicId, familyPrayerRequests }: BuildArgs) {
+export function buildSessionContext({ child, mode, minutes, progress, verses, prayerTopicId, familyPrayerRequests, passage }: BuildArgs) {
   const group = ageGroupFor(child.age);
   const lesson = lessonById(child.currentLessonId) ?? lessonById("gen-01-creation")!;
   const doneIds = progress.filter((p) => p.completed).map((p) => p.lessonId);
@@ -83,6 +89,11 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
       ? `Prayer to teach: ${topic.title}. Phrases, one at a time: ${topic.phrases.map((p) => `"${p}"`).join(" | ")}\nOwn words invitation: ${topic.ownWordsPrompt}`
       : "No specific prayer chosen. Ask what the child would like to pray about.";
     if (familyPrayerRequests.length) lessonContext += `\nFamily prayer requests the parent added (you may suggest praying for these): ${familyPrayerRequests.join("; ")}`;
+  } else if (mode === "explore") {
+    const book = BOOKS.find((b) => b.id === passage?.bookId);
+    lessonContext = book
+      ? `Passage to explore: ${book.name} chapter ${passage!.chapter}. Use read_bible with book "${book.name}" and chapter ${passage!.chapter}.`
+      : "No passage chosen. Ask what part of the Bible the child wants to explore, then use read_bible.";
   } else if (mode === "grow") {
     const trait = TRAITS[(doneIds.length + new Date().getDate()) % TRAITS.length];
     lessonContext = `Character trait for today: ${trait}. Connect it to a story the child already knows if possible.`;
@@ -102,7 +113,7 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
     lessonTitle: lesson.title,
     dynamicVariables: {
       teacher_name: TEACHER_NAME,
-      child_name: child.name,
+      child_name: child.name.trim() || "friend",
       child_age: child.age,
       age_group_label: AGE_GROUPS[group].label,
       age_guidance: AGE_GUIDANCE[group],
@@ -118,8 +129,13 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
   };
 }
 
-export function firstMessageFor(mode: SessionMode, childName: string, lessonTitle: string, resuming: boolean) {
+export function firstMessageFor(mode: SessionMode, rawName: string, lessonTitle: string, resuming: boolean, passageTitle?: string) {
+  const childName = rawName.trim() || "friend";
   switch (mode) {
+    case "explore":
+      return passageTitle
+        ? `Hi ${childName}! Let's explore ${passageTitle} together. Are you ready?`
+        : `Hi ${childName}! What part of the Bible would you like to explore today?`;
     case "adventure":
       return resuming
         ? `Hi ${childName}! Welcome back. Last time we started the story "${lessonTitle}." Are you ready to keep going?`

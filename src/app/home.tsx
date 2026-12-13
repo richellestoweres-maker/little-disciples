@@ -39,7 +39,7 @@ export default function Home() {
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
         <View style={{ flex: 1 }}>
           <P>{greeting()},</P>
-          <H1>{activeChild.name}!</H1>
+          <H1>{activeChild.name.trim() ? `${activeChild.name.trim()}!` : "friend!"}</H1>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Parent area" onPress={() => router.push("/parent")} style={{ padding: 12, borderRadius: radius.pill, backgroundColor: colors.white }}>
           <Text style={{ fontSize: 20 }}>🔒</Text>
@@ -69,6 +69,7 @@ export default function Home() {
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         <Tile emoji="🙏" label="Teach Me to Pray" color={colors.sky} onPress={() => router.push("/pray")} />
+        <Tile emoji="🧭" label="Explore the Bible" color={colors.goldSoft} onPress={() => router.push("/bible")} />
         <Tile emoji="❓" label="Ask About God and the Bible" color={colors.beige} onPress={() => go("ask")} />
         <Tile emoji="🌱" label="Growing With God" color={colors.sage} onPress={() => go("grow")} />
         <Tile emoji="🌙" label="Bedtime With Jesus" color={colors.night} dark onPress={() => go("bedtime")} />

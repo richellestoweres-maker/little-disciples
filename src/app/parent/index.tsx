@@ -9,7 +9,7 @@ import { lessonById, LESSONS } from "../../curriculum/lessons";
 import { store, type PrayerRequest } from "../../data/store";
 import { useApp } from "../../state/AppState";
 import { colors, radius } from "../../theme";
-import type { LessonProgress, ParentAlert, SessionLog, VerseProgress } from "../../types";
+import { AGE_GROUPS, ageGroupFor, displayName, type LessonProgress, type ParentAlert, type SessionLog, type VerseProgress } from "../../types";
 
 const CATEGORY_LABEL: Record<ParentAlert["category"], string> = {
   safety: "Safety",
@@ -75,7 +75,7 @@ function Dashboard() {
 
   const openAlerts = alerts.filter((a) => !a.acknowledged);
   const done = progress.filter((p) => p.completed);
-  const childName = (id: string) => children.find((c) => c.id === id)?.name ?? "Child";
+  const childName = (id: string) => { const c = children.find((k) => k.id === id); return c ? displayName(c) : "Child"; };
 
   return (
     <Screen>
@@ -104,7 +104,7 @@ function Dashboard() {
         <Pressable key={c.id} accessibilityRole="button" onPress={() => setActiveChild(c.id)}>
           <Card color={activeChild?.id === c.id ? colors.goldSoft : colors.white} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <View>
-              <Text style={{ fontSize: 18, fontWeight: "700", color: colors.ink }}>{c.name}, {c.age}</Text>
+              <Text style={{ fontSize: 18, fontWeight: "700", color: colors.ink }}>{displayName(c)}, {c.age} · {AGE_GROUPS[ageGroupFor(c.age)].label}</Text>
               <P>Up next: {lessonById(c.currentLessonId)?.title}</P>
             </View>
             <BigButton label="Edit" small color={colors.beige} textColor={colors.ink} onPress={() => router.push({ pathname: "/parent/child", params: { id: c.id } })} style={{ marginBottom: 0 }} />
@@ -115,9 +115,9 @@ function Dashboard() {
 
       {activeChild ? (
         <>
-          <BigButton label={`Hand the app to ${activeChild.name}`} emoji="👧" onPress={() => router.replace("/home")} />
+          <BigButton label={`Hand the app to ${displayName(activeChild)}`} emoji="👧" onPress={() => router.replace("/home")} />
 
-          <H2>{activeChild.name}'s learning</H2>
+          <H2>{displayName(activeChild)}'s learning</H2>
           <Card>
             <Text style={{ fontWeight: "700", color: colors.ink }}>Bible stories: {done.length} of {LESSONS.length}</Text>
             <View style={{ height: 10, backgroundColor: colors.creamDeep, borderRadius: radius.pill, marginVertical: 10, overflow: "hidden" }}>
@@ -147,7 +147,7 @@ function Dashboard() {
               <Card color={colors.creamDeep}>
                 {(() => {
                   const last = lessonById(done[done.length - 1].lessonId);
-                  return last ? <P color={colors.ink}>Ask {activeChild.name}: "Can you tell me the story of {last.title}?" Then share a time you needed to remember this: {last.takeaway}</P> : null;
+                  return last ? <P color={colors.ink}>Ask {displayName(activeChild)}: "Can you tell me the story of {last.title}?" Then share a time you needed to remember this: {last.takeaway}</P> : null;
                 })()}
               </Card>
             </>

@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { BigButton, Card, Chip, Field, H1, P, Screen } from "../components/ui";
 import { config, voiceAvailability, VOICE_UNAVAILABLE_TEXT } from "../config";
+import { BOOKS } from "../bible/bible";
 import { prayerById } from "../curriculum/prayers";
 import { store } from "../data/store";
 import DevPractice from "../session/DevPractice";
@@ -10,7 +11,7 @@ import { buildSessionContext, firstMessageFor } from "../session/context";
 import type { LiveTalkProps } from "../session/LiveTalk";
 import { useApp } from "../state/AppState";
 import { colors, dayPalette, nightPalette } from "../theme";
-import type { LessonProgress, SessionMode, VerseProgress } from "../types";
+import { displayName, type LessonProgress, type SessionMode, type VerseProgress } from "../types";
 
 // Load the voice module only when it can actually run (never in Expo Go or on the web),
 // because it contains native code.
@@ -23,12 +24,17 @@ const MODE_TITLES: Record<SessionMode, string> = {
   ask: "Ask About God and the Bible",
   grow: "Growing With God",
   bedtime: "Bedtime With Jesus",
+  explore: "Bible Explorer",
 };
 
 export default function Talk() {
-  const params = useLocalSearchParams<{ mode?: string; prayer?: string; autostart?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; prayer?: string; autostart?: string; book?: string; chapter?: string }>();
   const mode = (Object.keys(MODE_TITLES).includes(params.mode ?? "") ? params.mode : "adventure") as SessionMode;
   const night = mode === "bedtime";
+  const exploreBook = mode === "explore" ? BOOKS.find((b) => b.id === params.book) : undefined;
+  const exploreChapter = Math.max(1, Number(params.chapter ?? 1) || 1);
+  const passage = exploreBook ? { bookId: exploreBook.id, chapter: exploreChapter } : undefined;
+  const passageTitle = exploreBook ? `${exploreBook.name} ${exploreChapter}` : undefined;
   const palette = night ? nightPalette : dayPalette;
   const { activeChild } = useApp();
 
@@ -53,8 +59,9 @@ export default function Talk() {
 
   const ctx = useMemo(() => {
     if (!activeChild || !progress) return null;
-    return buildSessionContext({ child: activeChild, mode, minutes, progress, verses, prayerTopicId: params.prayer, familyPrayerRequests: requests });
-  }, [activeChild, mode, minutes, progress, verses, params.prayer, requests]);
+    return buildSessionContext({ child: activeChild, mode, minutes, progress, verses, prayerTopicId: params.prayer, familyPrayerRequests: requests, passage });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeChild, mode, minutes, progress, verses, params.prayer, requests, passage?.bookId, passage?.chapter]);
 
   // Opened from the daily nudge: skip the setup screen and start right away.
   useEffect(() => {
@@ -64,7 +71,13 @@ export default function Talk() {
   if (!activeChild) return null;
 
   const title =
-    mode === "pray" && params.prayer ? prayerById(params.prayer)?.title ?? MODE_TITLES.pray : mode === "adventure" || mode === "bedtime" ? ctx?.lessonTitle ?? MODE_TITLES[mode] : MODE_TITLES[mode];
+    mode === "explore"
+      ? passageTitle ?? MODE_TITLES.explore
+      : mode === "pray" && params.prayer
+        ? prayerById(params.prayer)?.title ?? MODE_TITLES.pray
+        : mode === "adventure" || mode === "bedtime"
+          ? ctx?.lessonTitle ?? MODE_TITLES[mode]
+          : MODE_TITLES[mode];
   const resuming = !!progress?.some((p) => p.lessonId === activeChild.currentLessonId && !p.completed);
   const fg = night ? colors.moon : colors.ink;
 
@@ -73,7 +86,7 @@ export default function Talk() {
       <Screen palette={palette}>
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <Text style={{ fontSize: 64 }}>{night ? "🌙" : "🌟"}</Text>
-          <H1 color={fg}>{night ? `Goodnight, ${activeChild.name}` : `Great job, ${activeChild.name}!`}</H1>
+          <H1 color={fg}>{night ? `Goodnight, ${displayName(activeChild)}` : `Great job, ${displayName(activeChild)}!`}</H1>
           <P color={night ? colors.moonSoft : colors.inkSoft} style={{ textAlign: "center", marginBottom: 24 }}>
             {night ? "Sleep well. God loves you." : "Thank you for learning about God today."}
           </P>
@@ -97,7 +110,7 @@ export default function Talk() {
             minutes={minutes}
             lessonId={ctx.lessonId}
             title={title}
-            firstMessage={firstMessageFor(mode, activeChild.name, ctx.lessonTitle, resuming)}
+            firstMessage={firstMessageFor(mode, activeChild.name, ctx.lessonTitle, resuming, passageTitle)}
             dynamicVariables={ctx.dynamicVariables}
             night={night}
             onFinished={onFinished}
@@ -108,6 +121,7 @@ export default function Talk() {
             mode={mode}
             minutes={minutes}
             prayerTopicId={params.prayer}
+            passage={passage}
             reason={VOICE_UNAVAILABLE_TEXT[voice.ok ? "no_backend" : voice.reason]}
             night={night}
             onFinished={onFinished}
@@ -122,7 +136,7 @@ export default function Talk() {
   return (
     <Screen palette={palette}>
       <BigButton label="Back" small color={night ? colors.nightCard : colors.beige} textColor={fg} onPress={() => router.back()} style={{ alignSelf: "flex-start" }} />
-      <Text style={{ fontSize: 48, marginTop: 8 }}>{night ? "🌙" : mode === "pray" ? "🙏" : mode === "ask" ? "❓" : mode === "grow" ? "🌱" : "📖"}</Text>
+      <Text style={{ fontSize: 48, marginTop: 8 }}>{night ? "🌙" : mode === "pray" ? "🙏" : mode === "ask" ? "❓" : mode === "grow" ? "🌱" : mode === "explore" ? "🧭" : "📖"}</Text>
       <H1 color={fg}>{MODE_TITLES[mode]}</H1>
       <P color={night ? colors.moonSoft : colors.inkSoft}>{title !== MODE_TITLES[mode] ? title : ""}</P>
 

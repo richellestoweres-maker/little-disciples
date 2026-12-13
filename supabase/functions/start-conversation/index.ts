@@ -6,7 +6,7 @@
 
 import { corsHeaders, json, parentClient, requireEnv } from "../_shared/http.ts";
 
-const MODES = new Set(["adventure", "pray", "ask", "grow", "bedtime"]);
+const MODES = new Set(["adventure", "pray", "ask", "grow", "bedtime", "explore"]);
 const MAX_SESSIONS_PER_CHILD_PER_DAY = Number(Deno.env.get("MAX_SESSIONS_PER_DAY") ?? "12");
 
 Deno.serve(async (req) => {

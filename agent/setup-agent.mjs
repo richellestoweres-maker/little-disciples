@@ -72,6 +72,20 @@ const TOOLS = [
     },
   },
   {
+    name: "read_bible",
+    description: "Get the exact Bible text for a passage in the family's translation. Call before quoting, reading or retelling any passage.",
+    parameters: {
+      type: "object",
+      properties: {
+        book: str("Book name, for example Genesis, Psalms, 1 Samuel, John, Revelation"),
+        chapter: int("Chapter number"),
+        start_verse: int("First verse, optional, defaults to 1"),
+        end_verse: int("Last verse, optional. At most 40 verses are returned at once"),
+      },
+      required: ["book", "chapter"],
+    },
+  },
+  {
     name: "get_time_remaining",
     description: "Get how many seconds are left in the session.",
     parameters: { type: "object", properties: {}, required: [] },

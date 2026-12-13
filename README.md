@@ -2,12 +2,15 @@
 
 Little hearts. Big faith.
 
-A voice first Christian learning app for children ages 3 to 12. A child talks out loud with an AI Bible teacher who tells Bible stories in order, asks one question at a time, teaches repeat after me prayers, and remembers where the child stopped.
+A voice first Christian learning app for children and teens ages 3 to 17. A child talks out loud with an AI Bible teacher who tells Bible stories in order, asks one question at a time, teaches repeat after me prayers, and remembers where the child stopped.
 
 ## What is in Phase 1
 
 * Live two way voice conversation (ElevenLabs Agents over WebRTC) with patient turn taking
-* 18 Bible lessons in chronological order, Creation through Exodus 16, each with story beats, questions, a life lesson, a memory verse and a prayer
+* The whole Bible (World English Bible and King James Version, public domain) in `public/bible`. The teacher looks up exact verses with its `read_bible` tool and retells them for the child's age
+* Bible Explorer: pick any book and chapter and the teacher tells it for the child's age
+* Four age groups: Little Disciples (3 to 5), Faith Explorers (6 to 8), Kingdom Builders (9 to 12), Rooted (13 to 17). Age is required, a name is optional
+* 18 guided Bible lessons in chronological order, Creation through Exodus 16, each with story beats, questions, a life lesson, a memory verse and a prayer
 * Five modes: Bible Adventure, Teach Me to Pray, Ask About God, Growing With God, Bedtime With Jesus
 * Session timer the teacher can see, with parent controls to add time or wrap up
 * Saved progress, so the next session picks up at the right story
@@ -40,7 +43,7 @@ copy .env.example .env
 ### 2. Supabase
 
 1. Create a project at supabase.com.
-2. Open **SQL Editor** and run each file in `supabase/migrations`, oldest first: `20261212000000_init.sql`, then `20261213000000_daily_nudge.sql`.
+2. Open **SQL Editor** and run each file in `supabase/migrations`, oldest first: `20261212000000_init.sql`, `20261213000000_daily_nudge.sql`, then `20261213010000_teens_bible.sql`.
 3. In **Project Settings > API**, copy the Project URL and the anon public key into `.env`.
 4. Install the Supabase CLI, then from this folder:
    ```
@@ -89,6 +92,10 @@ Every push to `main` rebuilds the web version and publishes it to littledisciple
   ```
   npx supabase secrets set ALLOWED_PARENT_EMAILS=you@example.com
   ```
+
+## Rebuilding the Bible files
+
+The files in `public/bible` are already built. To rebuild them, see the instructions at the top of `scripts/build-bible.mjs`.
 
 ## Check before launch
 
