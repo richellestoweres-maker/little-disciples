@@ -264,16 +264,20 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
 
       <View style={styles.controls}>
         <RoundBtn label="Repeat" icon="↺" onPress={repeat} night={night} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={paused ? "Resume" : "Pause"}
-          onPress={togglePause}
-          style={({ pressed }) => [styles.bigMic, { backgroundColor: paused ? colors.beige : colors.gold, transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+        <RoundBtn label={paused ? "Resume" : "Pause"} icon={paused ? "▶" : "❚❚"} onPress={togglePause} night={night} active={paused} />
+        {/* The microphone only shows that the teacher is listening. Tapping it never pauses. */}
+        <View
+          accessible
+          accessibilityLabel={orb === "listening" ? "Listening. Just talk." : "Microphone"}
+          style={[styles.bigMic, { backgroundColor: paused ? colors.beige : orb === "listening" ? colors.gold : "#D9C38E", opacity: paused ? 0.6 : 1 }]}
         >
-          <Text style={{ fontSize: 34, color: colors.white }}>{paused ? "▶" : "🎙️"}</Text>
-        </Pressable>
+          <Text style={{ fontSize: 34, color: colors.white }}>🎙️</Text>
+        </View>
         <RoundBtn label="End" icon="■" onPress={finish} night={night} danger />
       </View>
+      <Text style={{ textAlign: "center", color: soft, fontWeight: "700", marginBottom: 6 }}>
+        {paused ? "Paused. Tap Resume to keep going." : orb === "listening" ? "Just talk, no need to tap" : " "}
+      </Text>
       <View style={{ flexDirection: "row", justifyContent: "center", gap: 18, marginBottom: 6 }}>
         <Pressable onPress={() => setShowCaptions((v) => !v)}><Text style={{ color: soft, fontWeight: "600" }}>{showCaptions ? "Hide words" : "Show all words"}</Text></Pressable>
         <Pressable onPress={() => setShowParent((v) => !v)}><Text style={{ color: soft, fontWeight: "600" }}>Parent controls</Text></Pressable>
