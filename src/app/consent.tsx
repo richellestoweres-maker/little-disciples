@@ -10,7 +10,7 @@ import { colors } from "../theme";
 const POINTS = [
   "Your child will talk with an AI Bible teacher. It is a computer program, not a person, and it says so when asked.",
   "Voice is processed by ElevenLabs and an AI language model to hold the conversation. We turn off voice recording and keep provider transcripts for no more than 30 days.",
-  "We save only your child's first name, age, and learning progress. No ads, ever.",
+  "We save only your child's age, a first name if you choose to add one, and learning progress. No ads, ever.",
   "If your child says something that sounds unsafe, the teacher encourages them to tell a trusted grown up and may send you a private alert.",
   "Please stay nearby while your child uses the app. You can delete all of your family's data at any time from the parent dashboard.",
 ];
