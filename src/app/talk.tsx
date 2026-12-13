@@ -8,6 +8,8 @@ import { prayerById } from "../curriculum/prayers";
 import { store } from "../data/store";
 import DevPractice from "../session/DevPractice";
 import { buildSessionContext, firstMessageFor } from "../session/context";
+import { teacherFor } from "../session/teachers";
+import { TeacherPicker } from "../components/TeacherPicker";
 import type { LiveTalkProps } from "../session/LiveTalk";
 import { useApp } from "../state/AppState";
 import { colors, dayPalette, nightPalette } from "../theme";
@@ -36,7 +38,7 @@ export default function Talk() {
   const passage = exploreBook ? { bookId: exploreBook.id, chapter: exploreChapter } : undefined;
   const passageTitle = exploreBook ? `${exploreBook.name} ${exploreChapter}` : undefined;
   const palette = night ? nightPalette : dayPalette;
-  const { activeChild } = useApp();
+  const { activeChild, refresh } = useApp();
 
   const [minutes, setMinutes] = useState<number>(activeChild?.defaultMinutes ?? 10);
   const [custom, setCustom] = useState("");
@@ -110,7 +112,7 @@ export default function Talk() {
             minutes={minutes}
             lessonId={ctx.lessonId}
             title={title}
-            firstMessage={firstMessageFor(mode, activeChild.name, ctx.lessonTitle, resuming, passageTitle)}
+            firstMessage={firstMessageFor(mode, activeChild.name, ctx.lessonTitle, resuming, passageTitle, teacherFor(activeChild.voiceId).name)}
             dynamicVariables={ctx.dynamicVariables}
             night={night}
             onFinished={onFinished}
@@ -141,6 +143,19 @@ export default function Talk() {
       <P color={night ? colors.moonSoft : colors.inkSoft}>{title !== MODE_TITLES[mode] ? title : ""}</P>
 
       <Card color={palette.card} style={{ marginTop: 20 }}>
+        <Text style={{ color: fg, fontWeight: "700", marginBottom: 12 }}>Who do you want to talk to?</Text>
+        <TeacherPicker
+          value={activeChild.voiceId}
+          dark={night}
+          onChange={async (voiceId) => {
+            if (voiceId === activeChild.voiceId) return;
+            await store.saveChild({ ...activeChild, voiceId }).catch(() => {});
+            await refresh();
+          }}
+        />
+      </Card>
+
+      <Card color={palette.card}>
         <Text style={{ color: fg, fontWeight: "700", marginBottom: 12 }}>How long should we talk?</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
           {options.map((m) => (

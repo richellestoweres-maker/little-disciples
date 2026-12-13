@@ -2,7 +2,9 @@ import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { BigButton, Card, Chip, Field, H1, P, Screen } from "../../components/ui";
+import { TeacherPicker } from "../../components/TeacherPicker";
 import { syncDailyNudge } from "../../notifications";
+import { TEACHERS } from "../../session/teachers";
 import { LESSONS } from "../../curriculum/lessons";
 import { store } from "../../data/store";
 import { useApp } from "../../state/AppState";
@@ -33,7 +35,7 @@ export default function EditChild() {
   const [tradition, setTradition] = useState<Tradition>(existing?.tradition ?? "nondenominational");
   const [notes, setNotes] = useState(existing?.traditionNotes ?? "");
   const [minutes, setMinutes] = useState<number>(existing?.defaultMinutes ?? 10);
-  const [voiceId, setVoiceId] = useState(existing?.voiceId ?? "");
+  const [voiceId, setVoiceId] = useState<string>(existing?.voiceId ?? TEACHERS[0].voiceId);
   const [bedtime, setBedtime] = useState(existing?.bedtime ?? "");
   const [nudgeTime, setNudgeTime] = useState<string | null>(existing?.nudgeTime ?? null);
   const [customTime, setCustomTime] = useState(existing?.nudgeTime && !NUDGE_TIMES.includes(existing.nudgeTime) ? existing.nudgeTime : "");
@@ -53,7 +55,7 @@ export default function EditChild() {
         translation,
         tradition,
         traditionNotes: notes.trim(),
-        voiceId: voiceId.trim() || null,
+        voiceId,
         defaultMinutes: minutes,
         bedtime: bedtime.trim() || null,
         nudgeTime,
@@ -106,6 +108,11 @@ export default function EditChild() {
         {age ? <P>Group: {AGE_GROUPS[ageGroupFor(age)].label}, ages {AGE_GROUPS[ageGroupFor(age)].ages}</P> : null}
       </Card>
 
+      <Card>
+        <Text style={{ fontWeight: "700", color: colors.ink, marginBottom: 10 }}>Pick a teacher</Text>
+        <TeacherPicker value={voiceId} onChange={setVoiceId} />
+      </Card>
+
       {firstRun ? null : (
         <>
       <Card>
@@ -135,7 +142,6 @@ export default function EditChild() {
           ))}
         </View>
         <Field label="Bedtime (optional, like 19:30)" value={bedtime} onChangeText={setBedtime} maxLength={5} />
-        <Field label="ElevenLabs voice ID (optional)" value={voiceId} onChangeText={setVoiceId} autoCapitalize="none" placeholder="Leave blank for the default teacher voice" />
       </Card>
 
       <Card>

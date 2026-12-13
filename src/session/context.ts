@@ -4,9 +4,9 @@
 import { lessonById, nextLesson, questionsFor, type Lesson } from "../curriculum/lessons";
 import { prayerById } from "../curriculum/prayers";
 import { BOOKS } from "../bible/bible";
+import { teacherFor } from "./teachers";
 import { AGE_GROUPS, ageGroupFor, displayName, TRADITIONS, TRANSLATIONS, type AgeGroup, type ChildProfile, type LessonProgress, type SessionMode, type VerseProgress } from "../types";
 
-export const TEACHER_NAME = "Teacher Hope";
 
 const AGE_GUIDANCE: Record<AgeGroup, string> = {
   little_disciples:
@@ -112,7 +112,7 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
     lessonId: mode === "adventure" || mode === "bedtime" ? lesson.id : null,
     lessonTitle: lesson.title,
     dynamicVariables: {
-      teacher_name: TEACHER_NAME,
+      teacher_name: teacherFor(child.voiceId).name,
       child_name: child.name.trim() || "friend",
       child_age: child.age,
       age_group_label: AGE_GROUPS[group].label,
@@ -129,7 +129,7 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
   };
 }
 
-export function firstMessageFor(mode: SessionMode, rawName: string, lessonTitle: string, resuming: boolean, passageTitle?: string) {
+export function firstMessageFor(mode: SessionMode, rawName: string, lessonTitle: string, resuming: boolean, passageTitle?: string, teacherName = "Teacher Hope") {
   const childName = rawName.trim() || "friend";
   switch (mode) {
     case "explore":
@@ -139,7 +139,7 @@ export function firstMessageFor(mode: SessionMode, rawName: string, lessonTitle:
     case "adventure":
       return resuming
         ? `Hi ${childName}! Welcome back. Last time we started the story "${lessonTitle}." Are you ready to keep going?`
-        : `Hi ${childName}! It's ${TEACHER_NAME}. Today we have a brand new Bible adventure called "${lessonTitle}." Are you ready?`;
+        : `Hi ${childName}! It's ${teacherName}. Today we have a brand new Bible adventure called "${lessonTitle}." Are you ready?`;
     case "pray":
       return `Hi ${childName}! Let's talk with God together. How are you feeling today?`;
     case "ask":

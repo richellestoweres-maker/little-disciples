@@ -9,7 +9,7 @@ const CHANNEL = "daily-nudge";
 const MESSAGES: Record<SessionMode, string> = {
   adventure: "Time for today's Bible adventure!",
   pray: "Time to talk with God together.",
-  ask: "Got a question about God? Teacher Hope is ready.",
+  ask: "Got a question about God? Your teacher is ready.",
   grow: "Time to grow with God today.",
   bedtime: "Time for Bedtime With Jesus.",
   explore: "Time to explore the Bible!",

@@ -15,6 +15,7 @@ import { store } from "../data/store";
 import { colors, radius, space } from "../theme";
 import type { ChildProfile, SessionMode } from "../types";
 import { readPassage } from "../bible/bible";
+import { teacherFor } from "./teachers";
 import { useSessionTools } from "./useSessionTools";
 
 export type LiveTalkProps = {
@@ -173,7 +174,7 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
         dynamicVariables,
         overrides: {
           agent: { firstMessage },
-          tts: child.voiceId ? { voiceId: child.voiceId } : undefined,
+          tts: { voiceId: teacherFor(child.voiceId).voiceId },
           conversation: { maxDurationSeconds: minutes * 60 + 300 },
         },
       });
