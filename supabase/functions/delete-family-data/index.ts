@@ -23,12 +23,24 @@ export function json(body: unknown, status = 200) {
 export async function parentClient(req: Request): Promise<{ client: SupabaseClient; userId: string } | null> {
   const auth = req.headers.get("Authorization");
   if (!auth) return null;
-  const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const client = createClient(Deno.env.get("SUPABASE_URL")!, publicKey(), {
     global: { headers: { Authorization: auth } },
   });
   const { data, error } = await client.auth.getUser();
   if (error || !data.user) return null;
   return { client, userId: data.user.id };
+}
+
+// Works with both the older anon key and the newer publishable keys.
+function publicKey(): string {
+  const legacy = Deno.env.get("SUPABASE_ANON_KEY");
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+    const first = Object.values(keys)[0];
+    if (typeof first === "string") return first;
+  } catch {}
+  throw new Error("No public Supabase key available");
 }
 
 export function requireEnv(name: string): string {

@@ -182,7 +182,7 @@ async function main() {
       silence_end_call_timeout: -1, // never hang up just because of silence
     },
     tts: {
-      model_id: "eleven_flash_v2_5",
+      model_id: "eleven_flash_v2",
       ...(VOICE_ID ? { voice_id: VOICE_ID } : {}),
       stability: 0.6,
       speed: 0.92,
