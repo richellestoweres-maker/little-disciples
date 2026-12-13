@@ -4,6 +4,7 @@ import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { PinGate } from "../../components/PinGate";
 import { Banner, BigButton, Card, Field, H1, H2, P, Screen } from "../../components/ui";
 import { config } from "../../config";
+import { cancelAllNudges } from "../../notifications";
 import { lessonById, LESSONS } from "../../curriculum/lessons";
 import { store, type PrayerRequest } from "../../data/store";
 import { useApp } from "../../state/AppState";
@@ -183,6 +184,7 @@ function Dashboard() {
           confirm("Delete everything?", "This permanently deletes every child profile, all progress, alerts and history, and the voice provider's conversation records. This cannot be undone.", async () => {
             try {
               await store.deleteAllData();
+              await cancelAllNudges().catch(() => {});
               await setActiveChild(null);
               await refresh();
               router.replace("/");

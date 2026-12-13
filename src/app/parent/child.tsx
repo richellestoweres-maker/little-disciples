@@ -2,11 +2,24 @@ import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { BigButton, Card, Chip, Field, H1, P, Screen } from "../../components/ui";
+import { syncDailyNudge } from "../../notifications";
 import { LESSONS } from "../../curriculum/lessons";
 import { store } from "../../data/store";
 import { useApp } from "../../state/AppState";
 import { colors } from "../../theme";
-import { AGE_GROUPS, ageGroupFor, TRADITIONS, TRANSLATIONS, type Tradition, type Translation } from "../../types";
+import { AGE_GROUPS, ageGroupFor, TRADITIONS, TRANSLATIONS, type SessionMode, type Tradition, type Translation } from "../../types";
+
+const NUDGE_TIMES = ["07:00", "07:30", "08:00", "15:30", "19:00", "19:30"];
+const NUDGE_MODES: { id: SessionMode; label: string }[] = [
+  { id: "adventure", label: "Bible Adventure" },
+  { id: "pray", label: "Prayer" },
+  { id: "ask", label: "Questions" },
+  { id: "bedtime", label: "Bedtime" },
+];
+function labelTime(t: string) {
+  const [h, m] = t.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
 
 export default function EditChild() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -21,6 +34,9 @@ export default function EditChild() {
   const [minutes, setMinutes] = useState<number>(existing?.defaultMinutes ?? 10);
   const [voiceId, setVoiceId] = useState(existing?.voiceId ?? "");
   const [bedtime, setBedtime] = useState(existing?.bedtime ?? "");
+  const [nudgeTime, setNudgeTime] = useState<string | null>(existing?.nudgeTime ?? null);
+  const [customTime, setCustomTime] = useState(existing?.nudgeTime && !NUDGE_TIMES.includes(existing.nudgeTime) ? existing.nudgeTime : "");
+  const [nudgeMode, setNudgeMode] = useState<SessionMode>(existing?.nudgeMode ?? "adventure");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -38,8 +54,16 @@ export default function EditChild() {
         voiceId: voiceId.trim() || null,
         defaultMinutes: minutes,
         bedtime: bedtime.trim() || null,
+        nudgeTime,
+        nudgeMode,
         currentLessonId: existing?.currentLessonId ?? LESSONS[0].id,
       });
+      const allowed = await syncDailyNudge(saved).catch(() => true);
+      if (!allowed) {
+        setErr("Saved. To get the daily nudge, allow notifications for Little Disciples in your phone settings.");
+        await refresh();
+        return;
+      }
       await refresh();
       if (!existing) await setActiveChild(saved.id);
       router.replace("/parent");
@@ -53,6 +77,7 @@ export default function EditChild() {
   const remove = async () => {
     if (!existing) return;
     setBusy(true);
+    await syncDailyNudge({ ...existing, nudgeTime: null }).catch(() => {});
     await store.deleteChild(existing.id);
     await refresh();
     router.replace("/parent");
@@ -92,7 +117,7 @@ export default function EditChild() {
             <Chip key={t.id} label={t.label} selected={tradition === t.id} onPress={() => setTradition(t.id)} />
           ))}
         </View>
-        <Field label="Notes for the teacher (optional)" value={notes} onChangeText={setNotes} multiline maxLength={500} placeholder="We believe in believer's baptism. Please call God 'Heavenly Father'." style={{ minHeight: 80 }} />
+        <Field label="Family notes for the teacher (optional)" value={notes} onChangeText={setNotes} multiline maxLength={1000} placeholder="Our dog Max died last spring. We tell him Max is with Jesus. Grandpa Joe is in heaven." style={{ minHeight: 100 }} />
       </Card>
 
       <Card>
@@ -104,6 +129,38 @@ export default function EditChild() {
         </View>
         <Field label="Bedtime (optional, like 19:30)" value={bedtime} onChangeText={setBedtime} maxLength={5} />
         <Field label="ElevenLabs voice ID (optional)" value={voiceId} onChangeText={setVoiceId} autoCapitalize="none" placeholder="Leave blank for the default teacher voice" />
+      </Card>
+
+      <Card>
+        <Text style={{ fontWeight: "700", color: colors.ink, marginBottom: 4 }}>Daily nudge</Text>
+        <P style={{ marginBottom: 8 }}>A reminder each day. Tap it to start.</P>
+        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          <Chip label="Off" selected={!nudgeTime} onPress={() => { setNudgeTime(null); setCustomTime(""); }} />
+          {NUDGE_TIMES.map((t) => (
+            <Chip key={t} label={labelTime(t)} selected={nudgeTime === t && !customTime} onPress={() => { setCustomTime(""); setNudgeTime(t); }} />
+          ))}
+        </View>
+        <Field
+          label="Or another time (24 hour, like 07:45)"
+          value={customTime}
+          maxLength={5}
+          keyboardType="numbers-and-punctuation"
+          onChangeText={(t) => {
+            setCustomTime(t);
+            const m = /^(\d{1,2}):(\d{2})$/.exec(t);
+            if (m && Number(m[1]) < 24 && Number(m[2]) < 60) setNudgeTime(`${m[1].padStart(2, "0")}:${m[2]}`);
+          }}
+        />
+        {nudgeTime ? (
+          <>
+            <Text style={{ fontWeight: "600", color: colors.inkSoft, marginBottom: 6 }}>Start with</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+              {NUDGE_MODES.map((m) => (
+                <Chip key={m.id} label={m.label} selected={nudgeMode === m.id} onPress={() => setNudgeMode(m.id)} />
+              ))}
+            </View>
+          </>
+        ) : null}
       </Card>
 
       {err ? <P color={colors.danger}>{err}</P> : null}

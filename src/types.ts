@@ -53,6 +53,8 @@ export type ChildProfile = {
   voiceId: string | null;
   defaultMinutes: number;
   bedtime: string | null; // "19:30"
+  nudgeTime: string | null; // "07:30", null means no daily nudge
+  nudgeMode: SessionMode;
   currentLessonId: string;
   createdAt: string;
 };

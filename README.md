@@ -11,6 +11,10 @@ A voice first Christian learning app for children ages 3 to 12. A child talks ou
 * Five modes: Bible Adventure, Teach Me to Pray, Ask About God, Growing With God, Bedtime With Jesus
 * Session timer the teacher can see, with parent controls to add time or wrap up
 * Saved progress, so the next session picks up at the right story
+* Understanding first: the teacher explains every verse for the child's age and has them say it back in their own words
+* Kids can ask any Bible question, in Ask About God and the Bible or in the middle of a lesson
+* Gentle, honest answers about heaven, pets, and loved ones who have died, using the family's own notes
+* Optional daily nudge at a time you pick, such as the drive to school. Tap it and the session starts
 * Parent sign in, consent, 4 digit parent PIN, child profiles, dashboard with progress, session summaries, private safety alerts, family prayer requests, and full data deletion
 * Development Mode: if voice or Supabase is not connected, the app still runs and clearly says voice is off, with a read aloud practice mode instead
 
@@ -36,7 +40,7 @@ copy .env.example .env
 ### 2. Supabase
 
 1. Create a project at supabase.com.
-2. Open **SQL Editor**, paste everything from `supabase/migrations/20261212000000_init.sql`, and run it.
+2. Open **SQL Editor** and run each file in `supabase/migrations`, oldest first: `20261212000000_init.sql`, then `20261213000000_daily_nudge.sql`.
 3. In **Project Settings > API**, copy the Project URL and the anon public key into `.env`.
 4. Install the Supabase CLI, then from this folder:
    ```

@@ -12,7 +12,9 @@
       "bundleIdentifier": "com.johnnieandjane.littledisciples",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Little Disciples uses the microphone so your child can talk with their Bible teacher.",
-        "UIBackgroundModes": ["audio"],
+        "UIBackgroundModes": [
+          "audio"
+        ],
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -41,6 +43,13 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#5F7A5B",
+          "defaultChannel": "daily-nudge"
+        }
+      ],
       "@livekit/react-native-expo-plugin",
       "@config-plugins/react-native-webrtc"
     ],

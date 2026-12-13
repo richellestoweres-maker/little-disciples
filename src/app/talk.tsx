@@ -26,7 +26,7 @@ const MODE_TITLES: Record<SessionMode, string> = {
 };
 
 export default function Talk() {
-  const params = useLocalSearchParams<{ mode?: string; prayer?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; prayer?: string; autostart?: string }>();
   const mode = (Object.keys(MODE_TITLES).includes(params.mode ?? "") ? params.mode : "adventure") as SessionMode;
   const night = mode === "bedtime";
   const palette = night ? nightPalette : dayPalette;
@@ -55,6 +55,11 @@ export default function Talk() {
     if (!activeChild || !progress) return null;
     return buildSessionContext({ child: activeChild, mode, minutes, progress, verses, prayerTopicId: params.prayer, familyPrayerRequests: requests });
   }, [activeChild, mode, minutes, progress, verses, params.prayer, requests]);
+
+  // Opened from the daily nudge: skip the setup screen and start right away.
+  useEffect(() => {
+    if (params.autostart === "1" && ctx && phase === "setup") setPhase("live");
+  }, [params.autostart, ctx, phase]);
 
   if (!activeChild) return null;
 

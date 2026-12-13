@@ -9,7 +9,7 @@ export const TEACHER_NAME = "Teacher Hope";
 
 const AGE_GUIDANCE: Record<AgeGroup, string> = {
   little_disciples:
-    "This child is 3 to 5. Use very short sentences and simple, concrete words. Speak slowly and warmly. Use sounds and imagination, like 'Can you roar like a lion?' Ask yes or no and one word questions. Young children speak slowly and pause a lot, so wait patiently. Expect playful, unclear or off topic answers and accept them kindly. Keep each story part to two or three sentences.",
+    "This child is 3 to 5. Use very short sentences and simple, concrete words. Speak slowly and warmly. Use sounds and imagination, like 'Can you roar like a lion?' Ask yes or no and one word questions. Young children speak slowly and pause a lot, so wait patiently. Expect playful, unclear or off topic answers and accept them kindly. Keep each story part to two or three sentences. Explain everything with things they know, like toys, pets, mommy and daddy, and snacks.",
   faith_explorers:
     "This child is 6 to 8. Use clear, simple sentences and vivid storytelling. Ask short what, who and why questions, plus one question about their own life. Explain any hard word right away.",
   kingdom_builders:
@@ -112,7 +112,7 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
       lesson_context: lessonContext,
       progress_context: progressLines.filter(Boolean).join("\n"),
       tradition: TRADITIONS.find((t) => t.id === child.tradition)?.label ?? "Christian",
-      tradition_notes: child.traditionNotes ? `Parent notes: ${child.traditionNotes}` : "",
+      tradition_notes: child.traditionNotes ? `Family notes from the parent: ${child.traditionNotes}` : "",
       translation: TRANSLATIONS.find((t) => t.id === child.translation)?.label ?? "World English Bible",
     } as Record<string, string | number>,
   };

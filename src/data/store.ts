@@ -205,6 +205,8 @@ const childFromRow = (r: any): ChildProfile => ({
   voiceId: r.voice_id,
   defaultMinutes: r.default_minutes,
   bedtime: r.bedtime,
+  nudgeTime: r.nudge_time ?? null,
+  nudgeMode: r.nudge_mode ?? "adventure",
   currentLessonId: r.current_lesson_id,
   createdAt: r.created_at,
 });
@@ -257,10 +259,12 @@ class CloudStore implements Store {
       age: c.age,
       translation: c.translation,
       tradition: c.tradition,
-      tradition_notes: c.traditionNotes,
+      tradition_notes: c.traditionNotes.slice(0, 1000),
       voice_id: c.voiceId,
       default_minutes: c.defaultMinutes,
       bedtime: c.bedtime,
+      nudge_time: c.nudgeTime,
+      nudge_mode: c.nudgeMode,
       current_lesson_id: c.currentLessonId,
     };
     const saved = check(await this.db().from("children").upsert(row).select("*").single());
