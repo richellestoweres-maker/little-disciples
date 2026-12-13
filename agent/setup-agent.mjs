@@ -163,6 +163,14 @@ async function main() {
       speed: 0.92,
     },
     conversation: { max_duration_seconds: 2700 },
+    // Helps speech recognition catch Bible names that children say.
+    asr: {
+      keywords: [
+        "Noah", "Abraham", "Abram", "Sarah", "Isaac", "Rebekah", "Jacob", "Esau", "Joseph", "Pharaoh",
+        "Moses", "Miriam", "Aaron", "Cain", "Abel", "Eden", "Babel", "manna", "ark", "Egypt", "Israelites",
+        "Jesus", "amen", "heaven", "Bible", "Genesis", "Exodus", "David", "Goliath", "Daniel", "Jonah",
+      ],
+    },
   };
 
   const platform_settings = {

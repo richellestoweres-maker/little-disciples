@@ -79,6 +79,17 @@ Install the build on your iPhone from the link EAS gives you, then run `npm star
 
 To just look at the screens, `npm run go` opens it in Expo Go in Development Mode (no voice).
 
+## Website: littledisciples-app.com
+
+Every push to `main` rebuilds the web version and publishes it to littledisciples-app.com with GitHub Pages (`.github/workflows/deploy-web.yml`).
+
+* Without Supabase settings it runs in Development Mode.
+* To turn on accounts and live voice on the website, add two **Variables** in GitHub (Settings > Secrets and variables > Actions > Variables): `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. These are public values, safe to expose. Never add your ElevenLabs key here.
+* While testing, limit voice to your own account so strangers can't use your ElevenLabs credits:
+  ```
+  npx supabase secrets set ALLOWED_PARENT_EMAILS=you@example.com
+  ```
+
 ## Check before launch
 
 * Have a lawyer review COPPA compliance, the consent flow, and the privacy policy.

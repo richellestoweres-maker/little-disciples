@@ -38,7 +38,10 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "single",
+      "name": "Little Disciples",
+      "themeColor": "#F7F1E6"
     },
     "plugins": [
       "expo-router",

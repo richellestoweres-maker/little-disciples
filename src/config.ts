@@ -17,8 +17,7 @@ export type VoiceAvailability =
   | { ok: false; reason: "no_backend" | "expo_go" | "web" };
 
 export function voiceAvailability(platformOS: string): VoiceAvailability {
-  if (platformOS === "web") return { ok: false, reason: "web" };
-  if (config.isExpoGo) return { ok: false, reason: "expo_go" };
+  if (platformOS !== "web" && config.isExpoGo) return { ok: false, reason: "expo_go" };
   if (!config.cloudEnabled) return { ok: false, reason: "no_backend" };
   return { ok: true };
 }

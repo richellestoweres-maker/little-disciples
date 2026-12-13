@@ -17,6 +17,16 @@ Deno.serve(async (req) => {
   if (!parent) return json({ error: "Please sign in as a parent first." }, 401);
   const { client, userId } = parent;
 
+  // While testing, set the ALLOWED_PARENT_EMAILS secret (comma separated) so only those
+  // accounts can use voice and spend ElevenLabs credits. Leave it unset at launch.
+  const allowList = (Deno.env.get("ALLOWED_PARENT_EMAILS") ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (allowList.length) {
+    const { data: u } = await client.auth.getUser();
+    if (!allowList.includes((u.user?.email ?? "").toLowerCase())) {
+      return json({ error: "Voice is in private testing right now." }, 403);
+    }
+  }
+
   let body: { childId?: string; mode?: string; lessonId?: string; plannedMinutes?: number };
   try {
     body = await req.json();
