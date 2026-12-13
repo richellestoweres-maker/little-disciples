@@ -140,7 +140,7 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
   };
 }
 
-export function firstMessageFor(mode: SessionMode, rawName: string, lessonTitle: string, resuming: boolean, passageTitle?: string, teacherName = "Teacher Hope") {
+export function firstMessageFor(mode: SessionMode, rawName: string, lessonTitle: string, resuming: boolean, passageTitle?: string, teacherName = "Miss Hope") {
   const childName = rawName.trim() || "friend";
   switch (mode) {
     case "games":

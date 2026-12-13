@@ -9,7 +9,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
   {
     title: "The teacher is AI",
     points: [
-      "Teacher Hope is an AI learning helper, a computer program. It is not a person, and it says so when asked.",
+      "Miss Hope and Teacher Sam are AI learning helpers, a computer program. They are not real people, and they say so when asked.",
       "We recommend a grown up stays nearby during sessions.",
     ],
   },

@@ -115,7 +115,7 @@ const TOOLS = [
 
 // Every {{variable}} in the prompt needs a placeholder value.
 const PLACEHOLDERS = {
-  teacher_name: "Teacher Hope",
+  teacher_name: "Miss Hope",
   child_name: "friend",
   child_age: 6,
   age_group_label: "Faith Explorers",
@@ -184,9 +184,9 @@ async function main() {
     tts: {
       model_id: "eleven_turbo_v2", // richer than flash, still allowed for English agents
       ...(VOICE_ID ? { voice_id: VOICE_ID } : {}),
-      stability: 0.3, // lower = more expressive, less monotone
+      stability: 0.42, // calm and steady, still expressive
       similarity_boost: 0.8,
-      speed: 1.0,
+      speed: 0.95,
     },
     conversation: { max_duration_seconds: 2700 },
     // Helps speech recognition catch Bible names that children say.

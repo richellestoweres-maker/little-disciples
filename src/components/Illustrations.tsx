@@ -241,7 +241,7 @@ export function SeaScene({ height = 180, width = "100%" }: SceneProps) {
   );
 }
 
-/** The teacher's friendly face: Teacher Hope (woman) or Teacher Sam (man). */
+/** The teacher's friendly face: Miss Hope (woman) or Teacher Sam (man). */
 export function TeacherAvatar({ size = 160, look = "woman" }: { size?: number; look?: "woman" | "man" }) {
   if (look === "man") return <TeacherSam size={size} />;
   return (
