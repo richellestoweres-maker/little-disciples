@@ -31,6 +31,7 @@ const MODE_TITLES: Record<SessionMode, string> = {
   grow: "Growing With God",
   bedtime: "Bedtime With Jesus",
   explore: "Bible Explorer",
+  games: "Bible Games",
 };
 
 export default function Talk() {
@@ -231,12 +232,14 @@ const MODE_SUBTITLES: Partial<Record<SessionMode, string>> = {
   pray: "Let's talk with God together",
   ask: "Ask anything about God and the Bible",
   grow: "Learn to be more like Jesus",
+  games: "I ask, you answer!",
 };
 
 function sceneFor(mode: SessionMode, lessonId: string) {
   if (mode === "bedtime") return NightScene;
   if (mode === "pray") return SunsetScene;
   if (mode === "grow" || mode === "explore") return PathScene;
+  if (mode === "games") return SeaScene;
   if (mode === "adventure") {
     if (lessonId === "gen-04-noah") return ArkScene;
     if (lessonId === "exo-04-red-sea") return SeaScene;

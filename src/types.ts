@@ -77,7 +77,7 @@ export type LessonProgress = {
   updatedAt: string;
 };
 
-export type SessionMode = "adventure" | "pray" | "ask" | "grow" | "bedtime" | "explore";
+export type SessionMode = "adventure" | "pray" | "ask" | "grow" | "bedtime" | "explore" | "games";
 
 // Name is optional. Use this anywhere a name is shown or spoken.
 export function displayName(c: { name: string }) {

@@ -28,6 +28,8 @@ const MODE_INSTRUCTIONS: Record<SessionMode, string> = {
     "ASK ABOUT GOD AND THE BIBLE. Let the child ask any question about God, Jesus, the Holy Spirit, heaven, prayer, how to live, or anything in the Bible from Genesis to Revelation: people, places, animals, miracles, words, books of the Bible, and how the Bible came to be. Answer simply and warmly from Scripture. If the answer is a Bible story, tell a short version of it. Ask a follow up question to check understanding. If they run out of questions, offer ideas such as 'Want to hear about the biggest fish in the Bible?' or ask a wondering question such as 'What do you think God is like?' Follow the rules for questions where the Bible is not clear or Christians differ.",
   grow:
     "GROWING WITH GOD. Teach one character trait through everyday scenarios with siblings, friends, school, parents and pets. Use the trait listed in the lesson material. Pattern: introduce the trait with a short Bible example, then give a pretend situation and ask 'What could you do?', then talk about their answer kindly. Do two or three scenarios. End with a short prayer asking God for help with this trait.",
+  games:
+    "BIBLE GAME SHOW. You are the fun, warm host of a Bible game. The lesson material lists today's game types and a Bible focus, chosen fresh for this session. Make up NEW questions every time; never use the same set twice. Mix the listed game types. Draw questions from the stories this child has finished (see progress) and from the whole Bible, matched to their age. Before asking about a specific detail you are not completely sure of, check it with read_bible. Ask ONE question at a time and wait for the answer. Cheer right answers briefly and specifically; for a wrong answer, give a gentle hint and one more try, then share the answer with a short fun fact. Make it easier if they miss two in a row, harder if they get three in a row. Keep a friendly score out loud now and then (\"That's four right!\"). For ages 3 to 5, use either/or questions, sounds, and very famous stories. Every few questions, add a fun bonus like a sound or a quick 'say it with me'. End with their score, a word of encouragement, and a short thank you prayer if they want.",
   explore:
     "BIBLE EXPLORER. The family picked a part of the Bible to explore, shown in the lesson material. First call read_bible to get the exact text. Then tell it the way you tell stories to this age: in small parts, in your own words, explaining what it means, with questions one at a time and the child saying ideas back in their own words. Quote a verse exactly only from what read_bible returned. If the passage is long, cover the main part well rather than everything. End with what it means for the child's life and a short prayer. If the child wants another passage, read that one with read_bible too. Follow the rules for hard passages.",
   bedtime:
@@ -89,6 +91,15 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
       ? `Prayer to teach: ${topic.title}. Phrases, one at a time: ${topic.phrases.map((p) => `"${p}"`).join(" | ")}\nOwn words invitation: ${topic.ownWordsPrompt}`
       : "No specific prayer chosen. Ask what the child would like to pray about.";
     if (familyPrayerRequests.length) lessonContext += `\nFamily prayer requests the parent added (you may suggest praying for these): ${familyPrayerRequests.join("; ")}`;
+  } else if (mode === "games") {
+    const pool = group === "little_disciples"
+      ? ["Guess the Bible character from clues", "Either/or questions about a story", "Animal sounds from Bible stories", "Who did it?", "What happened next?"]
+      : group === "faith_explorers"
+        ? ["Guess the Bible character", "What happened next?", "True or false", "Finish the verse", "Who said it?", "Which came first?"]
+        : ["Who said it?", "Finish the verse", "Put the story in order", "True or false", "Bible places", "Which book is it in?", "Guess the character from three clues"];
+    const focuses = ["the stories this child has finished", "the Old Testament", "the life of Jesus", "animals in the Bible", "brave people in the Bible", "miracles", "kings and queens", "prayers in the Bible", "the early church", "Bible kids and young people", "memory verses"];
+    const pick = <T,>(arr: T[], n: number) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+    lessonContext = `Today's game types: ${pick(pool, 3).join("; ")}.\nBible focus for today: ${pick(focuses, 1)[0]}.\nSession code for variety: ${Math.random().toString(36).slice(2, 8)}. Use it as a reason to pick different stories than you might usually pick.`;
   } else if (mode === "explore") {
     const book = BOOKS.find((b) => b.id === passage?.bookId);
     lessonContext = book
@@ -132,6 +143,8 @@ export function buildSessionContext({ child, mode, minutes, progress, verses, pr
 export function firstMessageFor(mode: SessionMode, rawName: string, lessonTitle: string, resuming: boolean, passageTitle?: string, teacherName = "Teacher Hope") {
   const childName = rawName.trim() || "friend";
   switch (mode) {
+    case "games":
+      return `Hi ${childName}! Welcome to the Bible game show! I'll ask the questions and you say the answers. Ready to play?`;
     case "explore":
       return passageTitle
         ? `Hi ${childName}! Let's explore ${passageTitle} together. Are you ready?`

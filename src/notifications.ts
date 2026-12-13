@@ -13,6 +13,7 @@ const MESSAGES: Record<SessionMode, string> = {
   grow: "Time to grow with God today.",
   bedtime: "Time for Bedtime With Jesus.",
   explore: "Time to explore the Bible!",
+  games: "Time for a Bible game!",
 };
 
 export type NudgeData = { kind: "nudge"; childId: string; mode: SessionMode };

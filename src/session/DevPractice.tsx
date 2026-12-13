@@ -74,7 +74,7 @@ export default function DevPractice({
       }
       return [{ kind: "info", title: "Read it together", body: "Read a few verses aloud, then talk about what they mean." }, ...chunks];
     }
-    if (mode === "ask" || mode === "grow") {
+    if (mode === "ask" || mode === "grow" || mode === "games") {
       return [{ kind: "info", title: "Needs live voice", body: "This mode needs live voice." }];
     }
     const group = ageGroupFor(child.age);

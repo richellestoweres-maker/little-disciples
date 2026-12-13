@@ -50,7 +50,7 @@ export function requireEnv(name: string): string {
   return v;
 }
 
-const MODES = new Set(["adventure", "pray", "ask", "grow", "bedtime", "explore"]);
+const MODES = new Set(["adventure", "pray", "ask", "grow", "bedtime", "explore", "games"]);
 const MAX_SESSIONS_PER_CHILD_PER_DAY = Number(Deno.env.get("MAX_SESSIONS_PER_DAY") ?? "12");
 
 Deno.serve(async (req) => {
