@@ -185,9 +185,9 @@ async function main() {
     tts: {
       model_id: "eleven_turbo_v2", // richer than flash, still allowed for English agents
       ...(VOICE_ID ? { voice_id: VOICE_ID } : {}),
-      stability: 0.3, // lower = more rise and fall, more emotion
-      similarity_boost: 0.55, // lower softens harsh T, P and K sounds
-      speed: 0.95,
+      stability: 0.4, // a mix of calm and peppy
+      similarity_boost: 0.7,
+      speed: 1.0,
     },
     conversation: {
       max_duration_seconds: 2700,
