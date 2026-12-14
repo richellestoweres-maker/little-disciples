@@ -75,6 +75,40 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
   const { status, isSpeaking, startSession, endSession, sendContextualUpdate, sendUserMessage, setMuted, setVolume, getId } = conversation;
   const connected = status === "connected";
 
+  // ---------- Who is talking (smoothed so nothing flickers) ----------
+  // The teacher counts as talking until she has been quiet for a moment, so short gaps between her sentences don't blink.
+  const [teacherTalking, setTeacherTalking] = useState(false);
+  useEffect(() => {
+    if (isSpeaking) {
+      setTeacherTalking(true);
+      return;
+    }
+    const t = setTimeout(() => setTeacherTalking(false), 900);
+    return () => clearTimeout(t);
+  }, [isSpeaking]);
+  // The child counts as talking when the mic hears a voice, and stays lit briefly after.
+  const [kidTalking, setKidTalking] = useState(false);
+  const lastHeard = useRef(0);
+  useEffect(() => {
+    if (!connected) {
+      setKidTalking(false);
+      return;
+    }
+    const t = setInterval(() => {
+      let vol = 0;
+      try {
+        vol = (conversation as any).getInputVolume?.() ?? 0;
+      } catch {
+        vol = 0;
+      }
+      const now = Date.now();
+      if (vol > 0.06) lastHeard.current = now;
+      const on = now - lastHeard.current < 700;
+      setKidTalking((prev) => (prev === on ? prev : on));
+    }, 120);
+    return () => clearInterval(t);
+  }, [connected, conversation]);
+
   // ---------- Client tools the agent can call ----------
   useConversationClientTool("save_progress", (p: any) => tools.saveProgress(p));
   useConversationClientTool("complete_lesson", (p: any) => tools.completeLesson(p));
@@ -214,7 +248,8 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
     if (connected) sendContextualUpdate(`[APP] The parent added ${min} more minutes. Keep teaching. Do not end the session.`);
   };
 
-  const orb: OrbState = paused ? "paused" : !connected ? (starting || status === "connecting" ? "connecting" : "idle") : isSpeaking ? "speaking" : "listening";
+  const orb: OrbState = paused ? "paused" : !connected ? (starting || status === "connecting" ? "connecting" : "idle") : teacherTalking ? "speaking" : "listening";
+  const micLit = orb === "listening" && kidTalking;
   const fg = night ? colors.moon : colors.ink;
   const soft = night ? colors.moonSoft : colors.inkSoft;
   const teacher = teacherFor(child.voiceId);
@@ -239,7 +274,6 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
           <TeacherAvatar size={190} look={teacher.look} />
         </TeacherHalo>
         <Waveform active={orb === "speaking" || orb === "listening"} speaking={orb === "speaking"} night={night} />
-        <Text style={{ color: soft, fontWeight: "700", marginTop: 2 }}>{orb === "speaking" ? `${teacher.name} is talking` : orb === "listening" ? "Your turn to talk" : statusText}</Text>
       </View>
 
       {error ? (
@@ -268,15 +302,21 @@ function LiveTalkInner({ child, mode, minutes, lessonId, title, firstMessage, dy
         {/* The microphone only shows that the teacher is listening. Tapping it never pauses. */}
         <View
           accessible
-          accessibilityLabel={orb === "listening" ? "Listening. Just talk." : "Microphone"}
-          style={[styles.bigMic, { backgroundColor: paused ? colors.beige : orb === "listening" ? colors.gold : "#D9C38E", opacity: paused ? 0.6 : 1 }]}
+          accessibilityLabel={micLit ? "You are talking" : "Microphone"}
+          style={[
+            styles.bigMic,
+            micLit
+              ? { backgroundColor: colors.gold, borderColor: "#FFF3C4", shadowOpacity: 0.9, shadowRadius: 26, transform: [{ scale: 1.08 }] }
+              : { backgroundColor: "#CFC3A6", borderColor: "#EDE4CF", shadowOpacity: 0, elevation: 0 },
+            { opacity: paused ? 0.5 : 1 },
+          ]}
         >
           <Text style={{ fontSize: 34, color: colors.white }}>🎙️</Text>
         </View>
         <RoundBtn label="End" icon="■" onPress={finish} night={night} danger />
       </View>
       <Text style={{ textAlign: "center", color: soft, fontWeight: "700", marginBottom: 6 }}>
-        {paused ? "Paused. Tap Resume to keep going." : orb === "listening" ? "Just talk, no need to tap" : " "}
+        {paused ? "Paused. Tap Resume to keep going." : " "}
       </Text>
       <View style={{ flexDirection: "row", justifyContent: "center", gap: 18, marginBottom: 6 }}>
         <Pressable onPress={() => setShowCaptions((v) => !v)}><Text style={{ color: soft, fontWeight: "600" }}>{showCaptions ? "Hide words" : "Show all words"}</Text></Pressable>
@@ -321,8 +361,24 @@ function TeacherHalo({ children, speaking, night }: { children: React.ReactNode;
   const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
   return (
     <View style={{ alignItems: "center", justifyContent: "center", width: 240, height: 240 }}>
-      <Animated.View style={{ position: "absolute", width: 236, height: 236, borderRadius: 118, backgroundColor: night ? "rgba(233,223,200,0.15)" : "rgba(255,255,255,0.55)", transform: [{ scale }] }} />
-      <View style={{ width: 206, height: 206, borderRadius: 103, borderWidth: 6, borderColor: night ? colors.goldSoft : "#FFF6DD", overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.white }}>
+      <Animated.View style={{ position: "absolute", width: 236, height: 236, borderRadius: 118, backgroundColor: speaking ? "rgba(232,182,74,0.35)" : "transparent", transform: [{ scale }] }} />
+      <View
+        style={{
+          width: 206,
+          height: 206,
+          borderRadius: 103,
+          borderWidth: speaking ? 8 : 5,
+          borderColor: speaking ? colors.gold : night ? "rgba(233,223,200,0.35)" : "#EDE4CF",
+          shadowColor: colors.gold,
+          shadowOpacity: speaking ? 0.9 : 0,
+          shadowRadius: 22,
+          elevation: speaking ? 10 : 0,
+          overflow: "hidden",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: colors.white,
+        }}
+      >
         {children}
       </View>
     </View>
