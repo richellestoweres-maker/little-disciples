@@ -178,12 +178,12 @@ async function main() {
     },
     turn: {
       turn_timeout: 15, // waits up to 15 seconds of silence before gently checking in
-      turn_eagerness: "patient", // waits longer before deciding a child has finished speaking
+      turn_eagerness: "normal", // answers quickly once the child stops talking
       silence_end_call_timeout: -1, // never hang up just because of silence
       turn_model: "turn_v3", // newer, better end-of-speech detection
     },
     tts: {
-      model_id: "eleven_turbo_v2", // richer than flash, still allowed for English agents
+      model_id: "eleven_flash_v2", // fastest voice model, so she answers right away
       ...(VOICE_ID ? { voice_id: VOICE_ID } : {}),
       stability: 0.4, // a mix of calm and peppy
       similarity_boost: 0.7,
@@ -191,10 +191,10 @@ async function main() {
     },
     conversation: {
       max_duration_seconds: 2700,
-      // "interruption" is left out on purpose: the teacher finishes her sentence before listening.
-      // On speakerphones her own voice was echoing back into the mic and cutting her off.
+      // "interruption" lets a child talk over the teacher and have her stop and listen.
       client_events: [
         "conversation_initiation_metadata",
+        "interruption",
         "audio",
         "user_transcript",
         "agent_response",
